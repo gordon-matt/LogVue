@@ -1,8 +1,6 @@
 namespace LogVue.Data.MySql;
 
-/// <summary>
-/// Represents the log vue database context.
-/// </summary>
+/// <summary>The MySQL context. Tables are prefixed with <c>LogVue_</c> because a MySQL schema is a database.</summary>
 public class LogVueDbContext(DbContextOptions<LogVueDbContext> options) : LogVueDbContextBase(options)
 {
     /// <inheritdoc/>

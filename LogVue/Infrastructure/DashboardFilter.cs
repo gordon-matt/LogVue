@@ -17,22 +17,16 @@ public sealed record DashboardFilter
     private const string FromKey = "from";
     private const string ToKey = "to";
 
-    /// <summary>
-    /// Gets or sets the query.
-    /// </summary>
+    /// <summary>The search text, or <see langword="null"/> when the address has no <c>q</c> value.</summary>
     public string? Query { get; init; }
 
     /// <summary>Empty means every level.</summary>
     public IReadOnlySet<LogVueLevel> Levels { get; init; } = new HashSet<LogVueLevel>();
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance is exceptions only.
-    /// </summary>
+    /// <summary><see langword="true"/> when the address has <c>ex=1</c> or <c>ex=true</c>.</summary>
     public bool ExceptionsOnly { get; init; }
 
-    /// <summary>
-    /// Gets or sets the range.
-    /// </summary>
+    /// <summary>The time window. A missing or unknown <c>range</c> value is all time.</summary>
     public TimeRange Range { get; init; } = TimeRange.All;
 
     /// <summary>Only used with <see cref="TimeRange.Custom"/>.</summary>
@@ -41,17 +35,13 @@ public sealed record DashboardFilter
     /// <summary>Only used with <see cref="TimeRange.Custom"/>.</summary>
     public DateTime? ToUtc { get; init; }
 
-    /// <summary>
-    /// Gets a value indicating whether this instance has criteria.
-    /// </summary>
+    /// <summary><see langword="true"/> when a query, a level, the exception flag, or a range other than all time is set.</summary>
     public bool HasCriteria =>
         !string.IsNullOrWhiteSpace(Query) || Levels.Count > 0 || ExceptionsOnly || Range != TimeRange.All;
 
-    /// <summary>
-    /// Toggles the level.
-    /// </summary>
-    /// <param name="level">The level.</param>
-    /// <returns>The level.</returns>
+    /// <summary>Adds the level when it is absent and removes it when it is present. An empty set means every level.</summary>
+    /// <param name="level">The level to add or remove.</param>
+    /// <returns>A copy with the level set changed.</returns>
     public DashboardFilter ToggleLevel(LogVueLevel level)
     {
         var levels = new HashSet<LogVueLevel>(Levels);
@@ -65,6 +55,8 @@ public sealed record DashboardFilter
     }
 
     /// <summary>The service-level filter, resolving a relative range against <paramref name="nowUtc"/>.</summary>
+    /// <param name="nowUtc">The clock used for a preset such as the last hour. A custom range uses the stored bounds instead.</param>
+    /// <returns>The filter the services accept. All time leaves both bounds unset.</returns>
     public LogFilter ToLogFilter(DateTime nowUtc) => new()
     {
         Query = string.IsNullOrWhiteSpace(Query) ? null : Query.Trim(),
@@ -74,10 +66,13 @@ public sealed record DashboardFilter
         ToUtc = Range == TimeRange.Custom ? ToUtc : null,
     };
 
+    /// <summary>The current page address with this filter written into the query string.</summary>
+    /// <param name="navigation">The navigation manager for the current page.</param>
     /// <param name="includeAllRange">
     /// Writes <c>range=all</c> instead of omitting it. The overview uses that so a bare address
     /// can mean "the default window" while an explicit All still round-trips.
     /// </param>
+    /// <returns>The address. Levels are the short names in severity order, and custom bounds use <c>yyyy-MM-ddTHH:mm:ssZ</c>.</returns>
     public string ToUri(NavigationManager navigation, bool includeAllRange = false) => navigation.GetUriWithQueryParameters(
         new Dictionary<string, object?>
         {
@@ -92,10 +87,11 @@ public sealed record DashboardFilter
         });
 
     /// <summary>
-    /// Creates a value from the URI.
+    /// Reads the filter from an address. An unknown level token is skipped. An unknown range becomes all time.
+    /// A custom bound that does not parse is left unset.
     /// </summary>
-    /// <param name="uri">The URI.</param>
-    /// <returns>The URI.</returns>
+    /// <param name="uri">The absolute address, including the query string.</param>
+    /// <returns>The filter. Dates are read as UTC.</returns>
     public static DashboardFilter FromUri(string uri)
     {
         var query = QueryHelpers.ParseQuery(new Uri(uri).Query);

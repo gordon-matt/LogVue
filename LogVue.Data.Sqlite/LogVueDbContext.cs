@@ -1,7 +1,8 @@
 namespace LogVue.Data.Sqlite;
 
 /// <summary>
-/// Represents the log vue database context.
+/// The SQLite context. Tables are prefixed with <c>LogVue_</c> because SQLite has no schema.
+/// Text columns use a case-insensitive collation, so an equality comparison matches either case.
 /// </summary>
 public class LogVueDbContext(DbContextOptions<LogVueDbContext> options) : LogVueDbContextBase(options)
 {

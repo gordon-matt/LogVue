@@ -10,7 +10,7 @@ using Microsoft.JSInterop;
 namespace LogVue.Components.Pages;
 
 /// <summary>
-/// Represents the dashboard.
+/// The overview at the dashboard root: counts, a volume chart, and the noisiest sources and templates.
 /// </summary>
 public partial class Dashboard : IAsyncDisposable
 {
@@ -344,20 +344,16 @@ public partial class Dashboard : IAsyncDisposable
     private static bool IncreaseIsBad(LogVueLevel level) =>
         level is LogVueLevel.Fatal or LogVueLevel.Error or LogVueLevel.Warning;
 
-    /// <summary>
-    /// Handles the shortcut event.
-    /// </summary>
-    /// <param name="key">The key.</param>
+    /// <summary>Present so the page script can call it. The overview does not use keyboard shortcuts, so the key is ignored.</summary>
+    /// <param name="key">The key the browser reported.</param>
     [JSInvokable]
     public void OnShortcut(string key)
     {
         _ = key;
     }
 
-    /// <summary>
-    /// Releases the resources used by this instance.
-    /// </summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Stops listening for address changes and cancels the load.</summary>
+    /// <returns>A completed task.</returns>
     public async ValueTask DisposeAsync()
     {
         disposed = true;

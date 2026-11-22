@@ -23,29 +23,19 @@
     private TimeDisplay? renderedTime;
     private bool shouldRender = true;
 
-    /// <summary>
-    /// Gets or sets the entry.
-    /// </summary>
+    /// <summary>The event this row shows.</summary>
     [Parameter, EditorRequired] public LogEntryDto Entry { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the time.
-    /// </summary>
+    /// <summary>How the timestamp is shown.</summary>
     [Parameter, EditorRequired] public TimeDisplay Time { get; set; } = TimeDisplay.Utc;
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance is selected.
-    /// </summary>
+    /// <summary><see langword="true"/> when this row is the open selection.</summary>
     [Parameter] public bool IsSelected { get; set; }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance is new.
-    /// </summary>
+    /// <summary><see langword="true"/> when the row just arrived and should be marked as new.</summary>
     [Parameter] public bool IsNew { get; set; }
 
-    /// <summary>
-    /// Gets or sets the callback raised for the select event.
-    /// </summary>
+    /// <summary>Raised with the entry when the row is chosen.</summary>
     [Parameter] public EventCallback<LogEntryDto> OnSelect { get; set; }
 
     /// <summary>The class name alone; the namespace is in the tooltip and the details panel.</summary>

@@ -1,8 +1,6 @@
 namespace LogVue.Data.Npgsql;
 
-/// <summary>
-/// Represents the log vue database context.
-/// </summary>
+/// <summary>The PostgreSQL context. Tables live in the <c>logvue</c> schema.</summary>
 public class LogVueDbContext(DbContextOptions<LogVueDbContext> options) : LogVueDbContextBase(options)
 {
 }

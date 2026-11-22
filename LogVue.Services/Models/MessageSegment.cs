@@ -5,21 +5,16 @@ namespace LogVue.Models;
 /// </summary>
 public enum MessageSegmentKind
 {
-    /// <summary>
-    /// The text value.
-    /// </summary>
+    /// <summary>Literal text from the template.</summary>
     Text,
-    /// <summary>
-    /// The string value.
-    /// </summary>
+
+    /// <summary>A property value that is not a number or a structure.</summary>
     String,
-    /// <summary>
-    /// The number value.
-    /// </summary>
+
+    /// <summary>A property value that parses as a number.</summary>
     Number,
-    /// <summary>
-    /// The value value.
-    /// </summary>
+
+    /// <summary>A property value that looks like a structure: it starts with <c>[</c> or <c>{</c>, or contains <c> { </c>.</summary>
     Value,
 }
 
@@ -27,15 +22,20 @@ public enum MessageSegmentKind
 /// A run of a rendered message, tagged so the dashboard can colour property values apart from
 /// the template's literal text.
 /// </summary>
+/// <param name="Text">The text to show.</param>
+/// <param name="Kind">How to colour it.</param>
+/// <param name="PropertyName">The property this value came from, or <see langword="null"/> for literal text.</param>
 public sealed record MessageSegment(string Text, MessageSegmentKind Kind, string? PropertyName = null)
 {
     /// <summary>
-    /// Parses the value.
+    /// Splits a template into literal text and property values. An empty template returns one text
+    /// segment holding <paramref name="fallbackMessage"/>. A hole whose property is missing or empty stays as the raw template text.
+    /// A format such as <c>0.00</c> is applied again to a stored number or date, using the current culture.
     /// </summary>
-    /// <param name="template">The template.</param>
-    /// <param name="properties">The properties.</param>
-    /// <param name="fallbackMessage">The fallback message.</param>
-    /// <returns>The message segments.</returns>
+    /// <param name="template">The message template.</param>
+    /// <param name="properties">The stored properties. The first value for a name wins, and the name match is case-sensitive.</param>
+    /// <param name="fallbackMessage">The rendered message, used when there is no template.</param>
+    /// <returns>The segments, in template order.</returns>
     public static IReadOnlyList<MessageSegment> Parse(
         string template,
         IReadOnlyList<LogPropertyDto> properties,

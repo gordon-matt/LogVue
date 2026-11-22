@@ -1,35 +1,23 @@
 namespace LogVue.Data.Entities;
 
-/// <summary>
-/// Represents the saved query.
-/// </summary>
+/// <summary>A named query. The name is unique.</summary>
 public class SavedQuery : BaseEntity<int>
 {
-    /// <summary>
-    /// Gets or sets the name.
-    /// </summary>
+    /// <summary>The name shown in the list. At most 128 characters.</summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the query.
-    /// </summary>
+    /// <summary>The query text. At most 4000 characters.</summary>
     public string Query { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the created at.
-    /// </summary>
+    /// <summary>When the query was first saved, stored and read as UTC.</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-/// <summary>
-/// Represents the saved query map.
-/// </summary>
+/// <summary>Maps a saved query to <see cref="Constants.Tables.SavedQueries"/> with a unique name.</summary>
 public class SavedQueryMap : IEntityTypeConfiguration<SavedQuery>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <summary>Maps the name as unique, limits the text, and stores the created time as UTC.</summary>
+    /// <param name="builder">The entity builder.</param>
     public void Configure(EntityTypeBuilder<SavedQuery> builder)
     {
         builder.ToTable(Constants.Tables.SavedQueries);

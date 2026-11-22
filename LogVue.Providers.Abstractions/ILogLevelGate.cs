@@ -7,17 +7,13 @@ namespace LogVue.Providers;
 /// </summary>
 public interface ILogLevelGate
 {
-    /// <summary>
-    /// Gets the current.
-    /// </summary>
+    /// <summary>The lowest level stored right now.</summary>
     LogVueLevel Current { get; }
 
     /// <summary>Raised after <see cref="Set"/> changes the level. Not raised when the value is unchanged.</summary>
     event Action<LogVueLevel>? Changed;
 
-    /// <summary>
-    /// Sets the value.
-    /// </summary>
-    /// <param name="level">The level.</param>
+    /// <summary>Changes the level. <see cref="Changed"/> is raised only when the value is different.</summary>
+    /// <param name="level">The new minimum level.</param>
     void Set(LogVueLevel level);
 }

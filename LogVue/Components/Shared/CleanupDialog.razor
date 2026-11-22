@@ -96,7 +96,12 @@
 
     /// <summary>
     /// Shows the dialog and completes with the number of entries deleted, or null when cancelled.
+    /// With criteria the first choice is the current view. Without criteria it is entries older than 30 days, and 1 is the smallest number of days.
     /// </summary>
+    /// <param name="currentView">The filter the "matching" choice deletes.</param>
+    /// <param name="hasCriteria"><see langword="false"/> disables the matching choice, because an empty filter is the whole store.</param>
+    /// <param name="viewDescription">The text beside the matching choice.</param>
+    /// <returns>A task that completes with the number deleted, or <see langword="null"/> when the dialog is cancelled.</returns>
     public Task<int?> ShowAsync(LogFilter currentView, bool hasCriteria, string viewDescription)
     {
         viewFilter = currentView;

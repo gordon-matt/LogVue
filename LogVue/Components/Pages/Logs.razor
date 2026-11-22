@@ -794,17 +794,13 @@
         await JS.InvokeVoidAsync("logVue.setUtc", showUtc);
     }
 
-    /// <summary>
-    /// Handles the bottom visible event.
-    /// </summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Loads the next page. The browser calls this when the bottom of the list is visible.</summary>
+    /// <returns>A task that completes when the page has been requested.</returns>
     [JSInvokable]
     public Task OnBottomVisible() => LoadMoreAsync();
 
-    /// <summary>
-    /// Handles the top visibility changed event.
-    /// </summary>
-    /// <param name="isVisible">The is visible.</param>
+    /// <summary>Tracks whether the list is scrolled to the top. Entries that arrived while it was not are prepended once it returns.</summary>
+    /// <param name="isVisible"><see langword="true"/> when the top of the list is in view.</param>
     [JSInvokable]
     public void OnTopVisibilityChanged(bool isVisible)
     {
@@ -821,9 +817,10 @@
     }
 
     /// <summary>
-    /// Handles the shortcut event.
+    /// Escape clears the selection. <c>j</c> moves down and <c>k</c> moves up, stopping at the ends of the list.
+    /// Moving down within five rows of the end loads another page. Any other key is ignored.
     /// </summary>
-    /// <param name="key">The key.</param>
+    /// <param name="key">The key the browser reported.</param>
     [JSInvokable]
     public void OnShortcut(string key)
     {
@@ -852,10 +849,8 @@
         StateHasChanged();
     }
 
-    /// <summary>
-    /// Releases the resources used by this instance.
-    /// </summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Stops listening for address changes, cancels the load and the live refresh, and disposes the list observer.</summary>
+    /// <returns>A task that completes when the observer has been disposed. A disconnected circuit is ignored.</returns>
     public async ValueTask DisposeAsync()
     {
         disposed = true;

@@ -1,23 +1,15 @@
 namespace LogVue.Data.Entities;
 
-/// <summary>
-/// Represents the log entry property.
-/// </summary>
+/// <summary>One structured property of a stored event, rendered as text.</summary>
 public class LogEntryProperty : BaseEntity<long>
 {
-    /// <summary>
-    /// Gets or sets the log entry identifier.
-    /// </summary>
+    /// <summary>The entry this property belongs to.</summary>
     public long LogEntryId { get; set; }
 
-    /// <summary>
-    /// Gets or sets the log entry.
-    /// </summary>
+    /// <summary>The entry this property belongs to.</summary>
     public LogEntry LogEntry { get; set; } = null!;
 
-    /// <summary>
-    /// Gets or sets the name.
-    /// </summary>
+    /// <summary>The property name. Together with the entry id it is indexed, and it is at most 256 characters.</summary>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
@@ -27,15 +19,11 @@ public class LogEntryProperty : BaseEntity<long>
     public string? Value { get; set; }
 }
 
-/// <summary>
-/// Represents the log entry property map.
-/// </summary>
+/// <summary>Maps a property to <see cref="Constants.Tables.EntryProperties"/> with an index on the entry and the name.</summary>
 public class LogEntryPropertyMap : IEntityTypeConfiguration<LogEntryProperty>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <summary>Maps the name with its maximum length and indexes it beside the entry id.</summary>
+    /// <param name="builder">The entity builder.</param>
     public void Configure(EntityTypeBuilder<LogEntryProperty> builder)
     {
         builder.ToTable(Constants.Tables.EntryProperties);

@@ -27,17 +27,13 @@
 </label>
 
 @code {
-    /// <summary>
-    /// Gets or sets the filter.
-    /// </summary>
+    /// <summary>The filter whose levels and exception flag this list shows.</summary>
     [Parameter, EditorRequired] public DashboardFilter Filter { get; set; } = new();
 
     /// <summary>Null while loading.</summary>
     [Parameter] public IReadOnlyList<LevelCountDto>? Counts { get; set; }
 
-    /// <summary>
-    /// Gets or sets the callback raised for the change event.
-    /// </summary>
+    /// <summary>Raised with the filter after a level or the exception switch changes.</summary>
     [Parameter] public EventCallback<DashboardFilter> OnChange { get; set; }
 
     private string BarWidth(long count)

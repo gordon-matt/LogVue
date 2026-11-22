@@ -34,9 +34,7 @@
 
     private string Target => string.IsNullOrWhiteSpace(Href) ? ForgeBrand.Home(Shell.Value) : Href;
 
-    /// <summary>
-    /// Gets or sets the callback raised for the click event.
-    /// </summary>
+    /// <summary>Raised when the brand is clicked. Set <see cref="PreventNavigation"/> when this should replace following the address.</summary>
     [Parameter]
     public EventCallback OnClick { get; set; }
 

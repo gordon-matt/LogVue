@@ -15,31 +15,21 @@ public class LogEntry : BaseEntity<long>
     /// <summary>The message with its template rendered, as it would read in a text log.</summary>
     public string Message { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the message template.
-    /// </summary>
+    /// <summary>The original template. Empty when the logger had none.</summary>
     public string MessageTemplate { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the exception.
-    /// </summary>
+    /// <summary>The exception text, or <see langword="null"/> when there was none.</summary>
     public string? Exception { get; set; }
 
-    /// <summary>
-    /// Gets or sets the properties.
-    /// </summary>
+    /// <summary>The structured properties. They are deleted with the entry.</summary>
     public ICollection<LogEntryProperty> Properties { get; set; } = [];
 }
 
-/// <summary>
-/// Represents the log entry map.
-/// </summary>
+/// <summary>Maps an event to <see cref="Constants.Tables.Entries"/>, with indexes for time and for level plus id.</summary>
 public class LogEntryMap : IEntityTypeConfiguration<LogEntry>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <summary>Maps the timestamp as UTC, the level as an integer, and cascades a delete to the properties.</summary>
+    /// <param name="builder">The entity builder.</param>
     public void Configure(EntityTypeBuilder<LogEntry> builder)
     {
         builder.ToTable(Constants.Tables.Entries);

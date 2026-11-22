@@ -11,8 +11,6 @@
 }
 
 @code {
-    /// <summary>
-    /// Gets or sets the segments.
-    /// </summary>
+    /// <summary>The rendered message, already split into literal text and property values.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<MessageSegment> Segments { get; set; } = [];
 }

@@ -7,9 +7,7 @@ using Serilog.Core;
 // In Serilog's namespace, as sinks conventionally are, so `using Serilog;` is all a host needs.
 namespace Serilog;
 
-/// <summary>
-/// Provides extension methods for log vue logger sink configurations.
-/// </summary>
+/// <summary>Adds the LogVue sink to a Serilog configuration.</summary>
 public static class LogVueLoggerSinkConfigurationExtensions
 {
     extension(LoggerSinkConfiguration writeTo)
@@ -24,6 +22,13 @@ public static class LogVueLoggerSinkConfigurationExtensions
         /// </code>
         /// The switch is optional. Without it, the sink follows the dashboard's level gate.
         /// </summary>
+        /// <param name="services">The host services. They must already contain the LogVue writer and level gate.</param>
+        /// <param name="levelSwitch">
+        /// The switch shared with <c>MinimumLevel.ControlledBy</c>. <see langword="null"/> creates one from the current gate,
+        /// and later picker changes update that switch. A supplied switch sets the gate to its current level, and later picker
+        /// changes write back to the switch.
+        /// </param>
+        /// <returns>The logger configuration, so more sinks can be added.</returns>
         public LoggerConfiguration LogVue(IServiceProvider services, LoggingLevelSwitch? levelSwitch = null)
         {
             var gate = services.GetRequiredService<ILogLevelGate>();

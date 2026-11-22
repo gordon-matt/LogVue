@@ -5,37 +5,28 @@ namespace LogVue.Services.Settings;
 /// </summary>
 public interface IMinimumLevelService
 {
-    /// <summary>
-    /// Gets the current.
-    /// </summary>
+    /// <summary>The lowest level stored right now.</summary>
     LogVueLevel Current { get; }
 
-    /// <summary>
-    /// Sets the value.
-    /// </summary>
-    /// <param name="level">The level.</param>
-    /// <returns>The result.</returns>
+    /// <summary>Changes the level for the next event. The host does not restart.</summary>
+    /// <param name="level">The new minimum level. A value that is not a defined level is rejected.</param>
+    /// <returns>
+    /// Success, forbidden when the dashboard is read-only, or invalid with the message
+    /// "'{level}' is not a log level."
+    /// </returns>
     Result Set(LogVueLevel level);
 }
 
-/// <summary>
-/// Represents the minimum level service.
-/// </summary>
+/// <summary>Applies the dashboard's level picker to the registered level gate.</summary>
 public sealed class MinimumLevelService(
     ILogger<MinimumLevelService> logger,
     IOptions<LogVueOptions> options,
     ILogLevelGate levels) : IMinimumLevelService
 {
-    /// <summary>
-    /// Gets the current.
-    /// </summary>
+    /// <inheritdoc/>
     public LogVueLevel Current => levels.Current;
 
-    /// <summary>
-    /// Sets the value.
-    /// </summary>
-    /// <param name="level">The level.</param>
-    /// <returns>The result.</returns>
+    /// <inheritdoc/>
     public Result Set(LogVueLevel level)
     {
         if (options.Value.ReadOnly)

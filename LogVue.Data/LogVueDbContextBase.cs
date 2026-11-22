@@ -6,19 +6,13 @@ namespace LogVue.Data;
 /// </summary>
 public abstract class LogVueDbContextBase(DbContextOptions options) : DbContext(options)
 {
-    /// <summary>
-    /// Gets the log entries.
-    /// </summary>
+    /// <summary>Stored events. The id grows with each insert and is the paging cursor.</summary>
     public DbSet<LogEntry> LogEntries => Set<LogEntry>();
 
-    /// <summary>
-    /// Gets the log entry properties.
-    /// </summary>
+    /// <summary>Structured properties. Deleting an entry deletes these through the foreign key.</summary>
     public DbSet<LogEntryProperty> LogEntryProperties => Set<LogEntryProperty>();
 
-    /// <summary>
-    /// Gets the saved queries.
-    /// </summary>
+    /// <summary>Named queries. The name is unique.</summary>
     public DbSet<SavedQuery> SavedQueries => Set<SavedQuery>();
 
     /// <summary>

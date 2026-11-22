@@ -15,22 +15,19 @@ public sealed class LogVueLoggerProvider(
 
     internal IExternalScopeProvider? ScopeProvider => scopeProvider;
 
-    /// <summary>
-    /// Sets the scope provider.
-    /// </summary>
-    /// <param name="scopeProvider">The scope provider.</param>
+    /// <summary>Stores the scope provider so each event can copy the active scopes into its properties.</summary>
+    /// <param name="scopeProvider">The scope provider supplied by the logging framework.</param>
     public void SetScopeProvider(IExternalScopeProvider scopeProvider) => this.scopeProvider = scopeProvider;
 
     /// <summary>
-    /// Creates the logger.
+    /// A logger for this category. The category is stored as <c>SourceContext</c> when the event does not already have one.
+    /// Events below the current gate, and every event when <see cref="LogVueOptions.UseLoggerProvider"/> is off, are dropped.
     /// </summary>
-    /// <param name="categoryName">The category name.</param>
-    /// <returns>The logger.</returns>
+    /// <param name="categoryName">The logger category.</param>
+    /// <returns>The logger. It reads the gate on each call, so a level change applies to the next event.</returns>
     public ILogger CreateLogger(string categoryName) => new LogVueLogger(categoryName, this, writer, levels, options);
 
-    /// <summary>
-    /// Releases the resources used by this instance.
-    /// </summary>
+    /// <summary>Does nothing. Events already queued are still written by the ingestion service.</summary>
     public void Dispose()
     {
     }

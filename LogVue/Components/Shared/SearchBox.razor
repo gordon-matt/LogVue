@@ -42,19 +42,13 @@
     /// <summary>Why <see cref="Query"/> didn't parse, if it didn't. The dashboard shows it in full in place of the results.</summary>
     [Parameter] public string? Error { get; set; }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance can save.
-    /// </summary>
+    /// <summary><see langword="true"/> shows save. The dashboard turns this off while it is read-only.</summary>
     [Parameter] public bool CanSave { get; set; }
 
-    /// <summary>
-    /// Gets or sets the callback raised for the search event.
-    /// </summary>
+    /// <summary>Raised with the query text when the search is submitted. An empty box sends <see langword="null"/>.</summary>
     [Parameter] public EventCallback<string?> OnSearch { get; set; }
 
-    /// <summary>
-    /// Gets or sets the callback raised for the save event.
-    /// </summary>
+    /// <summary>Raised when the current query should be saved.</summary>
     [Parameter] public EventCallback OnSave { get; set; }
 
     /// <inheritdoc/>

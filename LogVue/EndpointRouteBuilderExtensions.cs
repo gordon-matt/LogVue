@@ -6,9 +6,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace LogVue;
 
-/// <summary>
-/// Provides extension methods for endpoint route builders.
-/// </summary>
+/// <summary>Mounts the dashboard and its Blazor circuit.</summary>
 public static class EndpointRouteBuilderExtensions
 {
     extension(IEndpointRouteBuilder endpoints)
@@ -19,6 +17,11 @@ public static class EndpointRouteBuilderExtensions
         /// authorization:
         /// <code>app.MapLogVue().RequireAuthorization("Administrators");</code>
         /// </summary>
+        /// <returns>The route group for every LogVue endpoint, including the Blazor circuit.</returns>
+        /// <remarks>
+        /// The circuit script is served from the host's web root. When that file is missing the request answers 404
+        /// and explains that the host needs the ASP.NET Core web assets. The dashboard posts no form, so antiforgery is not required.
+        /// </remarks>
         public RouteGroupBuilder MapLogVue()
         {
             var options = endpoints.ServiceProvider.GetRequiredService<IOptions<LogVueOptions>>().Value;

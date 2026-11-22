@@ -46,19 +46,13 @@
     private DateTime? customFrom;
     private DateTime? customTo;
 
-    /// <summary>
-    /// Gets or sets the filter.
-    /// </summary>
+    /// <summary>The filter whose range this picker shows and replaces.</summary>
     [Parameter, EditorRequired] public DashboardFilter Filter { get; set; } = new();
 
-    /// <summary>
-    /// Gets or sets the time.
-    /// </summary>
+    /// <summary>How custom bounds are shown. A custom time the person types is converted back to UTC through this.</summary>
     [Parameter, EditorRequired] public TimeDisplay Time { get; set; } = TimeDisplay.Utc;
 
-    /// <summary>
-    /// Gets or sets the callback raised for the change event.
-    /// </summary>
+    /// <summary>Raised with the filter after a preset or a custom range is chosen.</summary>
     [Parameter] public EventCallback<DashboardFilter> OnChange { get; set; }
 
     private string Label => Filter.Range != TimeRange.Custom

@@ -7,9 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace LogVue.Services;
 
-/// <summary>
-/// Provides extension methods for service collections.
-/// </summary>
+/// <summary>Registers ingestion, the query services, and the Microsoft logger provider.</summary>
 public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
@@ -18,6 +16,15 @@ public static class ServiceCollectionExtensions
         /// Registers LogVue's services, the Microsoft logger provider and background work. A storage
         /// provider must be added as well, from one of the <c>LogVue.Data.*</c> packages.
         /// </summary>
+        /// <param name="configure">Adjusts the options. <see langword="null"/> keeps the defaults.</param>
+        /// <returns>
+        /// The same service collection. A gate, writer, dialect, or service the host already registered is left in place.
+        /// The logger provider is added alongside any the host already has.
+        /// </returns>
+        /// <remarks>
+        /// A blank <see cref="LogVueOptions.BasePath"/> becomes <c>/logvue</c>. Any other path is trimmed and given one leading slash.
+        /// The host can start with no database. Entries are not stored until a provider is registered and the host starts again.
+        /// </remarks>
         public IServiceCollection AddLogVueServices(Action<LogVueOptions>? configure = null)
         {
             services.AddOptions<LogVueOptions>()

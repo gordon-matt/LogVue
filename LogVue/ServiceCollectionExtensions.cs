@@ -4,9 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace LogVue;
 
-/// <summary>
-/// Provides extension methods for service collections.
-/// </summary>
+/// <summary>Registers the dashboard, its services, and the Microsoft logger provider.</summary>
 public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
@@ -17,6 +15,8 @@ public static class ServiceCollectionExtensions
         /// or <c>AddLogVueMySql</c>) and <c>app.MapLogVue()</c>. Hosts that log only through Serilog's
         /// pipeline also call <c>WriteTo.LogVue</c> from the <c>LogVue.Providers.Serilog</c> package.
         /// </summary>
+        /// <param name="configure">Adjusts the options. <see langword="null"/> keeps the defaults.</param>
+        /// <returns>The same service collection. An authentication mode the host already chose is left in place.</returns>
         public IServiceCollection AddLogVue(Action<LogVueOptions>? configure = null)
         {
             services.AddLogVueServices(configure);

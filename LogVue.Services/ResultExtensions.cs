@@ -5,11 +5,9 @@ namespace LogVue.Services;
 /// </summary>
 public static class ResultExtensions
 {
-    /// <summary>
-    /// Determines whether this instance is success status.
-    /// </summary>
-    /// <param name="result">The result.</param>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <summary>Whether the status is success, created, or no content.</summary>
+    /// <param name="result">The result to test.</param>
+    /// <returns><see langword="true"/> for those three statuses.</returns>
     public static bool IsSuccessStatus(this IResult result) =>
         result.Status is ResultStatus.Ok or ResultStatus.Created or ResultStatus.NoContent;
 
@@ -18,6 +16,10 @@ public static class ResultExtensions
     /// status, error messages and validation errors across. Throws on a success, since there
     /// would be no value to carry.
     /// </summary>
+    /// <typeparam name="TTo">The value type of the result this becomes.</typeparam>
+    /// <param name="result">The failed result.</param>
+    /// <returns>A failed result of the new type, with the same status.</returns>
+    /// <exception cref="InvalidOperationException"><paramref name="result"/> is a success.</exception>
     public static Result<TTo> To<TTo>(this IResult result)
     {
         if (result.IsSuccessStatus())
@@ -42,7 +44,12 @@ public static class ResultExtensions
         };
     }
 
-    /// <summary>Same as <see cref="To{TTo}"/> but for the non-generic <see cref="Result"/>.</summary>
+    /// <summary>
+    /// Re-shapes <paramref name="result"/> as a <see cref="Result"/>. A success stays a success.
+    /// A failure keeps its status, error messages, and validation errors.
+    /// </summary>
+    /// <param name="result">The result to re-shape.</param>
+    /// <returns>A result with no value.</returns>
     public static Result ToVoid(this IResult result)
     {
         if (result.IsSuccessStatus())
@@ -67,8 +74,13 @@ public static class ResultExtensions
 
     /// <summary>
     /// The message to surface to a user, falling back to a status-appropriate default so the UI
-    /// never renders an empty alert.
+    /// never renders an empty alert. The first error is used, then the first validation message.
     /// </summary>
+    /// <param name="result">The result to describe.</param>
+    /// <returns>
+    /// The stored message, or a default such as "That entry no longer exists.", "The dashboard is read-only.",
+    /// or "The log store is temporarily unavailable."
+    /// </returns>
     public static string GetDisplayMessage(this IResult result)
     {
         string? first = result.Errors?.FirstOrDefault();

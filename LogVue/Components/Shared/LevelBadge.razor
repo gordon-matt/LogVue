@@ -1,8 +1,6 @@
 <span class="lv-badge lv-level-@Level.ToString().ToLowerInvariant()" title="@Level">@LogLevels.ShortName(Level)</span>
 
 @code {
-    /// <summary>
-    /// Gets or sets the level.
-    /// </summary>
+    /// <summary>The severity the badge names. The text is the three-letter short name.</summary>
     [Parameter] public LogVueLevel Level { get; set; }
 }

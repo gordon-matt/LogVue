@@ -8,20 +8,14 @@ namespace LogVue.Providers.Serilog;
 /// </summary>
 public sealed class SerilogLogLevelGate(LoggingLevelSwitch levelSwitch) : ILogLevelGate
 {
-    /// <summary>
-    /// Gets the current.
-    /// </summary>
+    /// <inheritdoc/>
     public LogVueLevel Current => LogVueSerilogLevel.FromSerilog(levelSwitch.MinimumLevel);
 
-    /// <summary>
-    /// Occurs when changed.
-    /// </summary>
+    /// <inheritdoc/>
     public event Action<LogVueLevel>? Changed;
 
-    /// <summary>
-    /// Sets the value.
-    /// </summary>
-    /// <param name="level">The level.</param>
+    /// <summary>Writes the level to the Serilog switch. An unchanged level does not raise <see cref="ILogLevelGate.Changed"/>.</summary>
+    /// <param name="level">The new minimum level. Its integer value is the Serilog level.</param>
     public void Set(LogVueLevel level)
     {
         var serilogLevel = LogVueSerilogLevel.ToSerilog(level);

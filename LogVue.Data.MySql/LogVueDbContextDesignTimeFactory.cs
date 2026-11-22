@@ -8,10 +8,11 @@ namespace LogVue.Data.MySql;
 public class LogVueDbContextDesignTimeFactory : IDesignTimeDbContextFactory<LogVueDbContext>
 {
     /// <summary>
-    /// Creates the database context.
+    /// A context aimed at <c>Server=localhost;Database=logvue_design;User=root;Password=root</c>.
+    /// The arguments are ignored, and nothing is opened.
     /// </summary>
-    /// <param name="args">The args.</param>
-    /// <returns>The database context.</returns>
+    /// <param name="args">Ignored. The factory does not read host configuration.</param>
+    /// <returns>The design-time context.</returns>
     public LogVueDbContext CreateDbContext(string[] args) =>
         new(LogVueDbContextFactory.BuildOptions(
             "Server=localhost;Database=logvue_design;User=root;Password=root"));

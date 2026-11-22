@@ -34,23 +34,15 @@ else
     /// <summary>Null while loading.</summary>
     [Parameter] public IReadOnlyList<SavedQueryDto>? Queries { get; set; }
 
-    /// <summary>
-    /// Gets or sets the active query.
-    /// </summary>
+    /// <summary>The query text currently applied, so that saved query can be marked.</summary>
     [Parameter] public string? ActiveQuery { get; set; }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance is read only.
-    /// </summary>
+    /// <summary><see langword="true"/> hides delete. The dashboard is not offering to change saved queries.</summary>
     [Parameter] public bool ReadOnly { get; set; }
 
-    /// <summary>
-    /// Gets or sets the callback raised for the apply event.
-    /// </summary>
+    /// <summary>Raised with the saved query to run.</summary>
     [Parameter] public EventCallback<SavedQueryDto> OnApply { get; set; }
 
-    /// <summary>
-    /// Gets or sets the callback raised for the delete event.
-    /// </summary>
+    /// <summary>Raised with the saved query to delete.</summary>
     [Parameter] public EventCallback<SavedQueryDto> OnDelete { get; set; }
 }

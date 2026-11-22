@@ -1,8 +1,6 @@
 namespace LogVue;
 
-/// <summary>
-/// Provides constants.
-/// </summary>
+/// <summary>Table names, column lengths, and provider keys shared by every database package.</summary>
 public static class Constants
 {
     /// <summary>
@@ -26,58 +24,42 @@ public static class Constants
     /// </summary>
     public static class Tables
     {
-        /// <summary>
-        /// The entries constant.
-        /// </summary>
+        /// <summary>The event table. The value is <c>Entries</c>.</summary>
         public const string Entries = "Entries";
-        /// <summary>
-        /// The entry properties constant.
-        /// </summary>
+
+        /// <summary>The property table. The value is <c>EntryProperties</c>.</summary>
         public const string EntryProperties = "EntryProperties";
-        /// <summary>
-        /// The saved queries constant.
-        /// </summary>
+
+        /// <summary>The saved-query table. The value is <c>SavedQueries</c>.</summary>
         public const string SavedQueries = "SavedQueries";
     }
 
-    /// <summary>
-    /// Provides max lengths.
-    /// </summary>
+    /// <summary>Column lengths used by the entity maps.</summary>
     public static class MaxLengths
     {
         /// <summary>Kept short enough to sit in a composite index on every provider.</summary>
         public const int PropertyName = 256;
 
-        /// <summary>
-        /// The saved query name constant.
-        /// </summary>
+        /// <summary>The longest saved-query name. The value is 128.</summary>
         public const int SavedQueryName = 128;
-        /// <summary>
-        /// The saved query text constant.
-        /// </summary>
+
+        /// <summary>The longest saved-query text. The value is 4000.</summary>
         public const int SavedQueryText = 4000;
     }
 
-    /// <summary>
-    /// Provides database providers.
-    /// </summary>
+    /// <summary>The values <see cref="Data.ILogVueDbContextFactory.ProviderName"/> returns.</summary>
     public static class DatabaseProviders
     {
-        /// <summary>
-        /// The my SQL constant.
-        /// </summary>
+        /// <summary>The MySQL provider name. The value is <c>MySql</c>.</summary>
         public const string MySql = "MySql";
-        /// <summary>
-        /// The npgsql constant.
-        /// </summary>
+
+        /// <summary>The PostgreSQL provider name. The value is <c>Npgsql</c>.</summary>
         public const string Npgsql = "Npgsql";
-        /// <summary>
-        /// The sqlite constant.
-        /// </summary>
+
+        /// <summary>The SQLite provider name. The value is <c>Sqlite</c>.</summary>
         public const string Sqlite = "Sqlite";
-        /// <summary>
-        /// The SQL server constant.
-        /// </summary>
+
+        /// <summary>The SQL Server provider name. The value is <c>SqlServer</c>.</summary>
         public const string SqlServer = "SqlServer";
     }
 }

@@ -13,9 +13,10 @@ namespace LogVue.Providers.Serilog;
 public sealed class LogVueSerilogSink(ILogEventWriter writer) : ILogEventSink
 {
     /// <summary>
-    /// Performs the emit operation.
+    /// Queues the event. This does not wait for the database. A string property with no format is written
+    /// without surrounding quotes. Trace and span ids are added when the event does not already have them.
     /// </summary>
-    /// <param name="logEvent">The log event.</param>
+    /// <param name="logEvent">The Serilog event.</param>
     public void Emit(LogEvent logEvent) => writer.TryWrite(ToEvent(logEvent));
 
     internal static LogEventData ToEvent(LogEvent logEvent)

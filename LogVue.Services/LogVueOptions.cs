@@ -1,18 +1,12 @@
 namespace LogVue;
 
-/// <summary>
-/// Represents the log vue options.
-/// </summary>
+/// <summary>Dashboard and storage settings. Every value has a default.</summary>
 public sealed class LogVueOptions
 {
-    /// <summary>
-    /// The section name constant.
-    /// </summary>
+    /// <summary>The configuration section name. The value is <c>LogVue</c>.</summary>
     public const string SectionName = "LogVue";
 
-    /// <summary>
-    /// The default title constant.
-    /// </summary>
+    /// <summary>The browser tab title used when <see cref="Title"/> is left alone. The value is <c>LogVue</c>.</summary>
     public const string DefaultTitle = "LogVue";
 
     /// <summary>Browser tab title. The header logo and name come from the host's shell branding.</summary>
@@ -45,9 +39,9 @@ public sealed class LogVueOptions
     public LogVueLevel MinimumLevel { get; set; } = LogVueLevel.Information;
 
     /// <summary>
-    /// Registers the <c>Microsoft.Extensions.Logging</c> provider. Leave this on so <c>ILogger</c>
-    /// calls are stored. Turn it off when events already arrive through another provider, such as
-    /// the Serilog sink combined with <c>writeToProviders: true</c>, which would store each event twice.
+    /// When <see langword="true"/>, <c>ILogger</c> calls are stored. The provider is still registered when this is
+    /// <see langword="false"/>; it then accepts nothing. Turn it off when events already arrive through the Serilog
+    /// sink, which would otherwise store each event twice.
     /// </summary>
     public bool UseLoggerProvider { get; set; } = true;
 
@@ -64,7 +58,8 @@ public sealed class LogVueOptions
     public int RetentionDays { get; set; }
 
     /// <summary>
-    /// Gets or sets the retention interval.
+    /// How long to wait between retention passes. The first pass runs as soon as the database is ready.
+    /// The default is one hour. A value of <see cref="RetentionDays"/> at or below zero means retention never runs.
     /// </summary>
     public TimeSpan RetentionInterval { get; set; } = TimeSpan.FromHours(1);
 
@@ -80,7 +75,10 @@ public sealed class LogVueOptions
     /// <summary>How long events wait in memory before being written.</summary>
     public TimeSpan BatchPeriod { get; set; } = TimeSpan.FromSeconds(2);
 
-    /// <summary>Events held in memory while the database is slow or unavailable. The oldest are dropped beyond this.</summary>
+    /// <summary>
+    /// Events held in memory while the database is slow or unavailable. The oldest are dropped beyond this.
+    /// The limit is read when the queue is created, and a value below 1 is treated as 1.
+    /// </summary>
     public int QueueLimit { get; set; } = 100_000;
 
     /// <summary>How often the dashboard checks for new entries while live tail is on.</summary>

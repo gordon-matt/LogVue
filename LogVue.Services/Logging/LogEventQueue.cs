@@ -10,10 +10,8 @@ public sealed class LogEventQueue : ILogEventWriter
     private readonly Channel<LogEventData> channel;
     private readonly IOptionsMonitor<LogVueOptions> options;
 
-    /// <summary>
-    /// Initializes a new instance of the LogEventQueue class.
-    /// </summary>
-    /// <param name="options">The options.</param>
+    /// <summary>Creates a bounded queue. The capacity is <see cref="LogVueOptions.QueueLimit"/> at this moment, and at least one.</summary>
+    /// <param name="options">The options. Later changes to the queue limit do not resize this queue. Dashboard filtering reads the current options.</param>
     public LogEventQueue(IOptionsMonitor<LogVueOptions> options)
     {
         this.options = options;
@@ -28,11 +26,12 @@ public sealed class LogEventQueue : ILogEventWriter
 
     internal ChannelReader<LogEventData> Reader => channel.Reader;
 
-    /// <summary>
-    /// Attempts to write.
-    /// </summary>
-    /// <param name="logEvent">The log event.</param>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <inheritdoc/>
+    /// <remarks>
+    /// A full queue drops the oldest event and still accepts this one.
+    /// When <see cref="LogVueOptions.IgnoreDashboardRequests"/> is set, an event whose <c>RequestPath</c> or
+    /// <c>Path</c> is under <see cref="LogVueOptions.BasePath"/> is discarded and this still returns <see langword="true"/>.
+    /// </remarks>
     public bool TryWrite(LogEventData logEvent)
     {
         if (IsDashboardTraffic(logEvent))

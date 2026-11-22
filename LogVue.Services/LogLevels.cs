@@ -1,8 +1,6 @@
 namespace LogVue.Services;
 
-/// <summary>
-/// Provides log levels.
-/// </summary>
+/// <summary>Names and short forms for <see cref="LogVueLevel"/>.</summary>
 public static class LogLevels
 {
     /// <summary>Most severe first, which is the order the dashboard lists them in.</summary>
@@ -17,9 +15,12 @@ public static class LogLevels
     ];
 
     /// <summary>
-    /// Accepts Serilog's names, their Microsoft.Extensions.Logging equivalents and the short
-    /// forms people actually type.
+    /// Accepts Serilog's names, their Microsoft.Extensions.Logging equivalents, the short forms, and the digits 0 through 5.
+    /// The match ignores case and surrounding whitespace.
     /// </summary>
+    /// <param name="value">The text to read. <see langword="null"/> or an unknown word does not parse.</param>
+    /// <param name="level">The level, or the default value when this method returns <see langword="false"/>.</param>
+    /// <returns><see langword="true"/> when <paramref name="value"/> is a known level.</returns>
     public static bool TryParse(string? value, out LogVueLevel level)
     {
         level = default;
@@ -44,11 +45,9 @@ public static class LogLevels
         return true;
     }
 
-    /// <summary>
-    /// Gets the short name.
-    /// </summary>
+    /// <summary>The three-letter name shown in the dashboard: VRB, DBG, INF, WRN, ERR, or FTL.</summary>
     /// <param name="level">The level.</param>
-    /// <returns>The short name.</returns>
+    /// <returns>The short name. An undefined value returns the enum name in upper case.</returns>
     public static string ShortName(LogVueLevel level) => level switch
     {
         LogVueLevel.Verbose => "VRB",

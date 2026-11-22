@@ -12,9 +12,7 @@ public record LogFilter
     /// <summary>Empty means every level.</summary>
     public IReadOnlyCollection<LogVueLevel> Levels { get; init; } = [];
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance is exceptions only.
-    /// </summary>
+    /// <summary><see langword="true"/> keeps only entries that stored an exception.</summary>
     public bool ExceptionsOnly { get; init; }
 
     /// <summary>Inclusive.</summary>
@@ -23,9 +21,7 @@ public record LogFilter
     /// <summary>Exclusive.</summary>
     public DateTime? ToUtc { get; init; }
 
-    /// <summary>
-    /// Gets a value indicating whether this instance is empty.
-    /// </summary>
+    /// <summary><see langword="true"/> when no query, level, exception flag, or time bound is set. That filter matches the whole store.</summary>
     public bool IsEmpty =>
         string.IsNullOrWhiteSpace(Query)
         && Levels.Count == 0
@@ -40,9 +36,7 @@ public record LogFilter
 /// </summary>
 public record LogEntrySearchRequest
 {
-    /// <summary>
-    /// Gets or sets the filter.
-    /// </summary>
+    /// <summary>The query, levels, exception flag, and time range. An empty filter matches everything.</summary>
     public LogFilter Filter { get; init; } = new();
 
     /// <summary>Only entries older than this id: the next page down.</summary>
@@ -51,12 +45,12 @@ public record LogEntrySearchRequest
     /// <summary>Only entries newer than this id: what arrived since the last look.</summary>
     public long? AfterId { get; init; }
 
-    /// <summary>
-    /// Gets or sets the page size.
-    /// </summary>
+    /// <summary>How many entries to return. The service clamps this to between 1 and 1000. The default is 100.</summary>
     public int PageSize { get; init; } = 100;
 }
 
+/// <summary>One page of entries, plus whether another page remains.</summary>
+/// <param name="Items">The page, newest first.</param>
 /// <param name="HasMore">
 /// For a <see cref="LogEntrySearchRequest.BeforeId"/> page, whether older entries remain. For an
 /// <see cref="LogEntrySearchRequest.AfterId"/> page, whether more arrived than fit, meaning there
@@ -64,17 +58,15 @@ public record LogEntrySearchRequest
 /// </param>
 public record LogEntryPageDto(IReadOnlyList<LogEntryDto> Items, bool HasMore);
 
-/// <summary>
-/// Represents the log entry DTO.
-/// </summary>
-/// <param name="Id">The identifier.</param>
-/// <param name="Timestamp">The timestamp.</param>
-/// <param name="Level">The level.</param>
-/// <param name="Message">The message.</param>
-/// <param name="MessageTemplate">The message template.</param>
-/// <param name="Exception">The exception.</param>
-/// <param name="Properties">The properties.</param>
-/// <param name="Segments">The segments.</param>
+/// <summary>One stored event, with its properties and the message split for display.</summary>
+/// <param name="Id">The entry id. It only grows, and it is the paging cursor.</param>
+/// <param name="Timestamp">When the event occurred, stored as UTC.</param>
+/// <param name="Level">The severity.</param>
+/// <param name="Message">The rendered message.</param>
+/// <param name="MessageTemplate">The original template. Empty when the logger had none.</param>
+/// <param name="Exception">The exception text, or <see langword="null"/> when there was none.</param>
+/// <param name="Properties">The structured properties, ordered by name ignoring case.</param>
+/// <param name="Segments">The rendered message split into literal text and property values.</param>
 public record LogEntryDto(
     long Id,
     DateTime Timestamp,
@@ -85,33 +77,25 @@ public record LogEntryDto(
     IReadOnlyList<LogPropertyDto> Properties,
     IReadOnlyList<MessageSegment> Segments)
 {
-    /// <summary>
-    /// Gets the source context.
-    /// </summary>
+    /// <summary>The <c>SourceContext</c> property, or <see langword="null"/> when the event has none. The name match is case-sensitive.</summary>
     public string? SourceContext => Properties.FirstOrDefault(p => p.Name == "SourceContext")?.Value;
 }
 
-/// <summary>
-/// Represents the log property DTO.
-/// </summary>
-/// <param name="Name">The name.</param>
-/// <param name="Value">The value.</param>
+/// <summary>One structured property, already rendered as text.</summary>
+/// <param name="Name">The property name.</param>
+/// <param name="Value">The rendered value, or <see langword="null"/> when the property itself was null.</param>
 public record LogPropertyDto(string Name, string? Value);
 
-/// <summary>
-/// Represents the level count DTO.
-/// </summary>
-/// <param name="Level">The level.</param>
-/// <param name="Count">The count.</param>
+/// <summary>How many entries one level contributed.</summary>
+/// <param name="Level">The severity.</param>
+/// <param name="Count">The number of entries. Zero when the level had none.</param>
 public record LevelCountDto(LogVueLevel Level, long Count);
 
-/// <summary>
-/// Represents the log store summary DTO.
-/// </summary>
-/// <param name="TotalCount">The total count.</param>
-/// <param name="OldestUtc">The oldest utc.</param>
-/// <param name="NewestUtc">The newest utc.</param>
-/// <param name="ProviderName">The provider name.</param>
+/// <summary>How much is stored, and which database is holding it.</summary>
+/// <param name="TotalCount">The number of entries.</param>
+/// <param name="OldestUtc">The timestamp of the oldest entry, or <see langword="null"/> when the store is empty.</param>
+/// <param name="NewestUtc">The timestamp of the newest entry, or <see langword="null"/> when the store is empty.</param>
+/// <param name="ProviderName">The database provider name, such as Sqlite or SqlServer.</param>
 public record LogStoreSummaryDto(long TotalCount, DateTime? OldestUtc, DateTime? NewestUtc, string ProviderName);
 
 /// <summary>
@@ -119,6 +103,16 @@ public record LogStoreSummaryDto(long TotalCount, DateTime? OldestUtc, DateTime?
 /// length of time immediately before <see cref="FromUtc"/>, so a tile can say whether errors are
 /// rising. It is null for an open-ended window, which has no "previous" to compare with.
 /// </summary>
+/// <param name="FromUtc">The start of the window, inclusive.</param>
+/// <param name="ToUtc">The end of the window. When it is not after the start, the service moves it one minute later.</param>
+/// <param name="Bucket">How wide each volume point is. It widens so the chart stays at or under 160 points.</param>
+/// <param name="Levels">Entries per level in this window. Every level is present.</param>
+/// <param name="PreviousLevels">The same counts for the previous window, or <see langword="null"/> when there is no start time to measure from.</param>
+/// <param name="ExceptionCount">Entries in this window that stored an exception.</param>
+/// <param name="PreviousExceptionCount">The same count for the previous window, or <see langword="null"/> when there is no previous window.</param>
+/// <param name="Volume">The counts over time. A level with no events in a bucket is present with zero.</param>
+/// <param name="TopSources">The noisiest source contexts, at most eight.</param>
+/// <param name="TopTemplates">The noisiest message templates, at most eight.</param>
 public sealed record LogInsightsDto(
     DateTime FromUtc,
     DateTime ToUtc,
@@ -132,7 +126,11 @@ public sealed record LogInsightsDto(
     IReadOnlyList<LogNameCountDto> TopTemplates);
 
 /// <summary>Counts per level for one bucket. Levels with no events are present and zero.</summary>
+/// <param name="BucketUtc">The start of the bucket, as UTC.</param>
+/// <param name="Levels">The counts. Every level is present.</param>
 public sealed record LogVolumePointDto(DateTime BucketUtc, IReadOnlyList<LevelCountDto> Levels);
 
 /// <summary>A source, template, or other name, with how often it occurred.</summary>
+/// <param name="Name">The source context or the message template. Entries with no source, and templates that are empty, are left out of these lists.</param>
+/// <param name="Count">How many entries had this name.</param>
 public sealed record LogNameCountDto(string Name, long Count);

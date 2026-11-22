@@ -6,9 +6,7 @@ using Serilog.Core;
 
 namespace LogVue;
 
-/// <summary>
-/// Provides extension methods for serilog service collections.
-/// </summary>
+/// <summary>Points the dashboard's level picker at a Serilog level switch.</summary>
 public static class SerilogServiceCollectionExtensions
 {
     extension(IServiceCollection services)
@@ -19,6 +17,8 @@ public static class SerilogServiceCollectionExtensions
         /// when the picker should govern every Serilog sink, not only what LogVue stores.
         /// Call this as well as <c>AddLogVue</c>; either order works.
         /// </summary>
+        /// <param name="levelSwitch">The switch the picker reads and writes. It replaces any level gate already registered.</param>
+        /// <returns>The same service collection.</returns>
         public IServiceCollection AddLogVueSerilog(LoggingLevelSwitch levelSwitch)
         {
             services.Replace(ServiceDescriptor.Singleton<ILogLevelGate>(new SerilogLogLevelGate(levelSwitch)));

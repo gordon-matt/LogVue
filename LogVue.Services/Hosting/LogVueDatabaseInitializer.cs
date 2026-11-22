@@ -12,10 +12,11 @@ public sealed class LogVueDatabaseInitializer(
     LogVueDatabaseState databaseState) : IHostedService
 {
     /// <summary>
-    /// Starts the value.
+    /// Migrates the database when <see cref="LogVueOptions.AutoMigrate"/> is set, then marks the store ready.
+    /// A missing provider or a failed migration marks the store failed and does not stop the host.
     /// </summary>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <param name="cancellationToken">A token that can cancel the migration.</param>
+    /// <returns>A completed task. The method does not throw when the database cannot be prepared.</returns>
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         // Checked here rather than at registration so the provider call can come before or after
@@ -52,10 +53,8 @@ public sealed class LogVueDatabaseInitializer(
         }
     }
 
-    /// <summary>
-    /// Stops the value.
-    /// </summary>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Does nothing. Retention and ingestion stop on their own tokens.</summary>
+    /// <param name="cancellationToken">Ignored.</param>
+    /// <returns>A completed task.</returns>
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

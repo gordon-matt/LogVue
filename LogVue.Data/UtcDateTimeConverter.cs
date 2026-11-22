@@ -11,8 +11,6 @@ public sealed class UtcDateTimeConverter() : ValueConverter<DateTime, DateTime>(
     value => value.Kind == DateTimeKind.Local ? value.ToUniversalTime() : DateTime.SpecifyKind(value, DateTimeKind.Utc),
     value => DateTime.SpecifyKind(value, DateTimeKind.Utc))
 {
-    /// <summary>
-    /// Gets the instance.
-    /// </summary>
+    /// <summary>The converter the entity maps share.</summary>
     public static UtcDateTimeConverter Instance { get; } = new();
 }

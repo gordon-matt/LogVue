@@ -4,9 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace LogVue.Data.Sqlite;
 
-/// <summary>
-/// Provides extension methods for service collections.
-/// </summary>
+/// <summary>Registers SQLite as the store for LogVue.</summary>
 public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
@@ -15,9 +13,11 @@ public static class ServiceCollectionExtensions
         /// Stores LogVue's logs in SQLite.
         /// </summary>
         /// <param name="connectionString">
-        /// A SQLite connection string. When omitted, logs go to <c>LogVue.db</c> under the user's
-        /// local application data folder, which survives redeployments of the app's own folder.
+        /// A SQLite connection string. When omitted or blank, logs go to <c>LogVue.db</c> under
+        /// <c>LocalApplicationData</c>, in a folder named after the entry assembly, or <c>LogVue</c> when there is none.
+        /// That folder is created when it is missing. The file survives redeployments of the app's own folder.
         /// </param>
+        /// <returns>The same service collection. A factory or query dialect already registered is replaced.</returns>
         public IServiceCollection AddLogVueSqlite(string? connectionString = null)
         {
             string resolved = string.IsNullOrWhiteSpace(connectionString)
