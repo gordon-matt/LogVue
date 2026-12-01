@@ -5,10 +5,10 @@ namespace LogVue.Services.Query;
 /// so EF sends them as parameters. Sejil spliced them into SQL text, which made every distinct
 /// query a new plan and left quoting as the only defence against injection.
 /// </summary>
-internal sealed class LogQueryCompiler(ILogVueQueryDialect dialect)
+internal sealed class LogQueryCompiler(ILogVueQueryDialect dialect, IStringLocalizer localizer)
 {
     public Expression<Func<LogEntry, bool>> Compile(string query) =>
-        Compile(LogQueryParser.Parse(query)).Expand();
+        Compile(LogQueryParser.Parse(query, localizer)).Expand();
 
     private Expression<Func<LogEntry, bool>> Compile(QueryNode node) => node switch
     {
@@ -45,7 +45,7 @@ internal sealed class LogQueryCompiler(ILogVueQueryDialect dialect)
             LogField.Exception => CompileText(node, e => e.Exception, nullable: true),
             LogField.Level => CompileLevel(node),
             LogField.Timestamp => throw new LogQueryException(
-                $"At position {node.Position + 1}: filter on time with the date range picker rather than the query."),
+                localizer[LogVueStrings.Errors.Timestamp, node.Position + 1]),
             _ => CompileProperty(node),
         };
 
@@ -65,16 +65,13 @@ internal sealed class LogQueryCompiler(ILogVueQueryDialect dialect)
         return predicate;
     }
 
-    private static Expression<Func<LogEntry, bool>> CompileLevel(ComparisonNode node) => node.Operator is ComparisonOperator.Like or ComparisonOperator.NotLike
-            ? throw new LogQueryException(
-                $"At position {node.Position + 1}: level can only be compared with = or !=.")
-            : !LogLevels.TryParse(node.Value, out var level)
-            ? throw new LogQueryException(
-                $"At position {node.Position + 1}: '{node.Value}' is not a level. " +
-                "Use Verbose, Debug, Information, Warning, Error or Fatal.")
+    private Expression<Func<LogEntry, bool>> CompileLevel(ComparisonNode node) => node.Operator is ComparisonOperator.Like or ComparisonOperator.NotLike
+        ? throw new LogQueryException(localizer[LogVueStrings.Errors.LevelOperator, node.Position + 1])
+        : !LogLevels.TryParse(node.Value, out var level)
+            ? throw new LogQueryException(localizer[LogVueStrings.Errors.UnknownLevel, node.Position + 1, node.Value])
             : node.Operator == ComparisonOperator.Equal
-            ? e => e.Level == level
-            : e => e.Level != level;
+                ? e => e.Level == level
+                : e => e.Level != level;
 
     /// <summary>
     /// <c>Name = 'x'</c> means "has a property Name equal to x", and <c>Name != 'x'</c> means

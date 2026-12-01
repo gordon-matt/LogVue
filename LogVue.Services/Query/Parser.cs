@@ -11,7 +11,7 @@ namespace LogVue.Services.Query;
 /// comparison := identifier ( "=" | "!=" | "like" | "not like" ) ( literal | identifier )
 /// </code>
 /// </summary>
-internal sealed class Parser(List<Token> tokens)
+internal sealed class Parser(List<Token> tokens, IStringLocalizer localizer)
 {
     private int current;
 
@@ -21,12 +21,12 @@ internal sealed class Parser(List<Token> tokens)
     {
         if (IsAtEnd)
         {
-            throw new LogQueryException("The query is empty.");
+            throw new LogQueryException(localizer[LogVueStrings.Errors.QueryEmptyExpression]);
         }
 
         var node = Or();
 
-        return !IsAtEnd ? throw new LogQueryException(Error(Peek(), "expected \"and\", \"or\" or the end of the query.")) : node;
+        return !IsAtEnd ? throw new LogQueryException(Error(Peek(), localizer[LogVueStrings.Errors.ExpectedAndOr])) : node;
     }
 
     private QueryNode Or()
@@ -58,7 +58,7 @@ internal sealed class Parser(List<Token> tokens)
         if (Match(TokenType.OpenParenthesis))
         {
             var node = Or();
-            Consume(TokenType.CloseParenthesis, "expected ')'.");
+            Consume(TokenType.CloseParenthesis, localizer[LogVueStrings.Errors.ExpectedClose]);
             return node;
         }
 
@@ -67,7 +67,7 @@ internal sealed class Parser(List<Token> tokens)
 
     private QueryNode Comparison()
     {
-        var field = Consume(TokenType.Identifier, "expected a property name such as SourceContext or level.");
+        var field = Consume(TokenType.Identifier, localizer[LogVueStrings.Errors.ExpectedName]);
 
         var op = Advance();
         var comparison = op.Type switch
@@ -76,7 +76,7 @@ internal sealed class Parser(List<Token> tokens)
             TokenType.NotEqual => ComparisonOperator.NotEqual,
             TokenType.Like => ComparisonOperator.Like,
             TokenType.NotLike => ComparisonOperator.NotLike,
-            _ => throw new LogQueryException(Error(op, "expected =, !=, like or not like.")),
+            _ => throw new LogQueryException(Error(op, localizer[LogVueStrings.Errors.ExpectedOperator])),
         };
 
         var literal = Advance();
@@ -90,11 +90,11 @@ internal sealed class Parser(List<Token> tokens)
             // A bare word reads naturally as a value (level = error, Environment = Production), and
             // there is no property-to-property comparison it could otherwise mean.
             TokenType.Identifier => literal.Text,
-            _ => throw new LogQueryException(Error(literal, "expected a value, such as 'text', 42 or true.")),
+            _ => throw new LogQueryException(Error(literal, localizer[LogVueStrings.Errors.ExpectedValue])),
         };
 
         return comparison is ComparisonOperator.Like or ComparisonOperator.NotLike && literal.Type != TokenType.String
-            ? throw new LogQueryException(Error(literal, "like needs a quoted pattern, such as '%timeout%'."))
+            ? throw new LogQueryException(Error(literal, localizer[LogVueStrings.Errors.LikeNeedsQuotes]))
             : (QueryNode)new ComparisonNode(field.Text, comparison, value, field.Position);
     }
 
@@ -126,7 +126,7 @@ internal sealed class Parser(List<Token> tokens)
 
     private Token Peek() => tokens[current];
 
-    private static string Error(Token token, string message) => token.Type == TokenType.End
-        ? $"At the end of the query: {message}"
-        : $"At position {token.Position + 1} (\"{token.Text}\"): {message}";
+    private string Error(Token token, string message) => token.Type == TokenType.End
+        ? localizer[LogVueStrings.Errors.AtEnd, message]
+        : localizer[LogVueStrings.Errors.AtPosition, token.Position + 1, token.Text, message];
 }

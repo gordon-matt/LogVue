@@ -14,49 +14,49 @@
         <HostMenu />
     </TopbarMenu>
     <Sidebar>
-        <nav class="nf-sidebar" id="nf-sidebar" aria-label="Filters">
+        <nav class="nf-sidebar" id="nf-sidebar" aria-label="@T[LogVueStrings.Nav.Filters]">
             <BrandLink />
             <div class="nf-sidebar-scroll">
                 <SectionNav />
                 <div class="lv-filters">
                     <section>
                         <h3 class="lv-sidebar-heading">
-                            Levels
+                            @T[LogVueStrings.Logs.Levels]
                             @if (filter.Levels.Count > 0)
                             {
                                 <button type="button" class="lv-link-button" @onclick="() => ApplyFilterAsync(filter with { Levels = new HashSet<LogVueLevel>() })">
-                                    Show all
+                                    @T[LogVueStrings.Logs.ShowAll]
                                 </button>
                             }
                         </h3>
                         <LevelFilter Filter="filter" Counts="levelCounts" OnChange="ApplyFilterAsync" />
                     </section>
                     <section>
-                        <h3 class="lv-sidebar-heading">Saved queries</h3>
+                        <h3 class="lv-sidebar-heading">@T[LogVueStrings.Logs.SavedQueries]</h3>
                         <SavedQueryList Queries="savedQueries" ActiveQuery="@filter.Query" ReadOnly="Settings.ReadOnly"
                                         OnApply="q => ApplyQueryAsync(q.Query)" OnDelete="DeleteSavedQueryAsync" />
                     </section>
                 </div>
             </div>
             <div class="nf-sidebar-footer">
-                <h3 class="lv-sidebar-heading">Log store</h3>
+                <h3 class="lv-sidebar-heading">@T[LogVueStrings.Store.Heading]</h3>
                 <dl class="lv-store-facts">
-                    <dt><Icon Name="database" /> Provider</dt>
+                    <dt><Icon Name="database" /> @T[LogVueStrings.Common.Provider]</dt>
                     <dd>@(summary?.ProviderName ?? "–")</dd>
-                    <dt>Entries</dt>
+                    <dt>@T[LogVueStrings.Common.Entries]</dt>
                     <dd>@(summary is null ? "–" : summary.TotalCount.ToString("N0", CultureInfo.CurrentCulture))</dd>
-                    <dt>Oldest</dt>
+                    <dt>@T[LogVueStrings.Common.Oldest]</dt>
                     <dd title="@(summary?.OldestUtc is DateTime oldest ? time.FormatLong(oldest) : null)">
-                        @(summary?.OldestUtc is DateTime o ? TimeDisplay.Relative(o, UtcNow) : "–")
+                        @(summary?.OldestUtc is DateTime o ? TimeDisplay.Relative(o, UtcNow, T) : "–")
                     </dd>
                     @if (Settings.RetentionDays > 0)
                     {
-                        <dt>Retention</dt>
-                        <dd>@Settings.RetentionDays days</dd>
+                        <dt>@T[LogVueStrings.Store.Retention]</dt>
+                        <dd>@T[LogVueStrings.Store.RetentionDays, Settings.RetentionDays]</dd>
                     }
                 </dl>
                 <label class="lv-field">
-                    <span>Store events at or above</span>
+                    <span>@T[LogVueStrings.Store.MinimumLevel]</span>
                     <select class="lv-input" disabled="@Settings.ReadOnly" value="@minimumLevel" @onchange="SetMinimumLevel">
                         @foreach (var level in LogLevels.All.Reverse())
                         {
@@ -66,12 +66,12 @@
                 </label>
                 @if (Settings.ReadOnly)
                 {
-                    <p class="lv-muted lv-small">The dashboard is read-only.</p>
+                    <p class="lv-muted lv-small">@T[LogVueStrings.Store.ReadOnly]</p>
                 }
                 else
                 {
                     <button type="button" class="lv-button lv-button-block" @onclick="OpenCleanupAsync">
-                        <Icon Name="trash" /> Delete entries…
+                        <Icon Name="trash" /> @T[LogVueStrings.Store.DeleteEntries]
                     </button>
                 }
             </div>
@@ -85,18 +85,18 @@
         <div class="lv-topbar-actions">
             <TimeRangePicker Filter="filter" Time="time" OnChange="ApplyFilterAsync" />
             <button type="button" class="lv-button lv-live-button @(isLive ? "is-live" : null)" aria-pressed="@isLive"
-                    title="@(isLive ? "Stop following new entries" : $"Follow new entries every {Settings.LiveRefreshInterval.TotalSeconds:0.#}s")"
+                    title="@(isLive ? T[LogVueStrings.Logs.StopFollowing] : T[LogVueStrings.Logs.FollowEvery, Settings.LiveRefreshInterval.TotalSeconds.ToString("0.#", CultureInfo.CurrentCulture)])"
                     @onclick="ToggleLive">
                 <span class="lv-live-dot"></span>
-                <span>Live</span>
+                <span>@T[LogVueStrings.Common.Live]</span>
             </button>
-            <button type="button" class="lv-icon-button" title="Refresh" disabled="@isLoading" @onclick="RefreshAsync">
+            <button type="button" class="lv-icon-button" title="@T[LogVueStrings.Common.Refresh]" disabled="@isLoading" @onclick="RefreshAsync">
                 <Icon Name="refresh" Class="@(isLoading ? "lv-spin" : null)" />
             </button>
-            <button type="button" class="lv-icon-button lv-zone-button" title="@($"Showing times in {time.Label}. Switch to {(showUtc ? browserTime.Label : "UTC")}.")"
+            <button type="button" class="lv-icon-button lv-zone-button" title="@T[LogVueStrings.Logs.ShowingTimes, time.Label, showUtc ? browserTime.Label : T[LogVueStrings.Common.Utc]]"
                     @onclick="ToggleUtcAsync">
                 <Icon Name="globe" />
-                <span>@(showUtc ? "UTC" : "Local")</span>
+                <span>@(showUtc ? T[LogVueStrings.Common.Utc] : T[LogVueStrings.Common.Local])</span>
             </button>
             <ThemeToggle />
         </div>
@@ -109,28 +109,28 @@
                 @if (MatchingCount is long matching)
                 {
                     <strong>@matching.ToString("N0", CultureInfo.CurrentCulture)</strong>
-                    @(matching == 1 ? " entry" : " entries")
+                    @(matching == 1 ? " " + T[LogVueStrings.Logs.Entry] : " " + T[LogVueStrings.Logs.EntriesWord])
                     @if (entries is { Count: > 0 } && entries.Count < matching)
                     {
-                        <span class="lv-muted"> · @entries.Count.ToString("N0", CultureInfo.CurrentCulture) loaded</span>
+                        <span class="lv-muted"> @T[LogVueStrings.Logs.Loaded, entries.Count.ToString("N0", CultureInfo.CurrentCulture)]</span>
                     }
                 }
             </span>
             @if (filter.HasCriteria)
             {
-                <button type="button" class="lv-link-button" @onclick="ResetAsync">Clear filters</button>
+                <button type="button" class="lv-link-button" @onclick="ResetAsync">@T[LogVueStrings.Logs.ClearFilters]</button>
             }
             @if (isLive)
             {
-                <span class="lv-live-status"><span class="lv-live-dot"></span> Following</span>
+                <span class="lv-live-status"><span class="lv-live-dot"></span> @T[LogVueStrings.Common.Following]</span>
             }
         </div>
 
-        <div class="lv-list" role="table" aria-label="Log entries" aria-busy="@isLoading">
+        <div class="lv-list" role="table" aria-label="@T[LogVueStrings.Logs.ListLabel]" aria-busy="@isLoading">
             <div class="lv-list-head" role="row">
-                <span role="columnheader">Time <span class="lv-muted">(@time.Label)</span></span>
-                <span role="columnheader">Level</span>
-                <span role="columnheader">Message</span>
+                <span role="columnheader">@T[LogVueStrings.Logs.Time] <span class="lv-muted">(@time.Label)</span></span>
+                <span role="columnheader">@T[LogVueStrings.Logs.Level]</span>
+                <span role="columnheader">@T[LogVueStrings.Logs.Message]</span>
                 <span role="columnheader"></span>
             </div>
 
@@ -140,7 +140,9 @@
                 @if (pendingEntries.Count > 0)
                 {
                     <button type="button" class="lv-pending" @onclick="ShowPendingAsync">
-                        @pendingEntries.Count.ToString("N0", CultureInfo.CurrentCulture) new @(pendingEntries.Count == 1 ? "entry" : "entries") ↑
+                        @(pendingEntries.Count == 1
+                            ? T[LogVueStrings.Logs.NewEntry, pendingEntries.Count.ToString("N0", CultureInfo.CurrentCulture)]
+                            : T[LogVueStrings.Logs.NewEntries, pendingEntries.Count.ToString("N0", CultureInfo.CurrentCulture)]) ↑
                     </button>
                 }
 
@@ -159,31 +161,28 @@
                         @if (loadError is not null)
                         {
                             <Icon Name="alert" Class="lv-empty-icon" />
-                            <h2>The log store could not be read</h2>
+                            <h2>@T[LogVueStrings.Logs.CouldNotRead]</h2>
                             <p>@loadError</p>
-                            <button type="button" class="lv-button" @onclick="RefreshAsync">Try again</button>
+                            <button type="button" class="lv-button" @onclick="RefreshAsync">@T[LogVueStrings.Common.TryAgain]</button>
                         }
                         else if (queryError is not null)
                         {
                             <Icon Name="search" Class="lv-empty-icon" />
-                            <h2>That query could not be understood</h2>
+                            <h2>@T[LogVueStrings.Logs.QueryNotUnderstood]</h2>
                             <p>@queryError</p>
                         }
                         else if (filter.HasCriteria)
                         {
                             <Icon Name="search" Class="lv-empty-icon" />
-                            <h2>Nothing matches</h2>
-                            <p>Try a wider time range, fewer levels, or a shorter search.</p>
-                            <button type="button" class="lv-button" @onclick="ResetAsync">Clear filters</button>
+                            <h2>@T[LogVueStrings.Logs.NothingMatches]</h2>
+                            <p>@T[LogVueStrings.Logs.NothingMatchesBody]</p>
+                            <button type="button" class="lv-button" @onclick="ResetAsync">@T[LogVueStrings.Logs.ClearFilters]</button>
                         }
                         else
                         {
                             <Icon Name="clock" Class="lv-empty-icon" />
-                            <h2>No log entries yet</h2>
-                            <p>
-                                Events written through <code>.WriteTo.LogVue(services)</code> at
-                                <strong>@minimumLevel</strong> or above will appear here.
-                            </p>
+                            <h2>@T[LogVueStrings.Logs.NoEntries]</h2>
+                            <p>@T[LogVueStrings.Logs.NoEntriesBody, minimumLevel]</p>
                         }
                     </div>
                 }
@@ -207,15 +206,15 @@
                         @if (isLoadingMore)
                         {
                             <span class="lv-spinner lv-spinner-small"></span>
-                            <span>Loading older entries…</span>
+                            <span>@T[LogVueStrings.Logs.LoadingOlder]</span>
                         }
                         else if (hasMore)
                         {
-                            <button type="button" class="lv-button" @onclick="LoadMoreAsync">Load older entries</button>
+                            <button type="button" class="lv-button" @onclick="LoadMoreAsync">@T[LogVueStrings.Logs.LoadOlder]</button>
                         }
                         else
                         {
-                            <span class="lv-muted">That's everything@(filter.HasCriteria ? " that matches" : null).</span>
+                            <span class="lv-muted">@(filter.HasCriteria ? T[LogVueStrings.Logs.ThatsEverythingMatching] : T[LogVueStrings.Logs.ThatsEverything])</span>
                         }
                     </div>
                 }
@@ -632,9 +631,9 @@
     private async Task DeleteEntryAsync(LogEntryDto entry)
     {
         bool confirmed = await confirmDialog.ShowAsync(
-            "Delete this entry?",
-            "It will be removed from the log store permanently.",
-            "Delete",
+            T[LogVueStrings.Confirm.DeleteEntry],
+            T[LogVueStrings.Confirm.DeleteEntryBody],
+            T[LogVueStrings.Common.Delete],
             isDestructive: true);
 
         if (!confirmed)
@@ -659,7 +658,7 @@
 
         selected = entries is { Count: > 0 } && index >= 0 ? entries[Math.Min(index, entries.Count - 1)] : null;
 
-        Toasts.Success("Entry deleted.");
+        Toasts.Success(T[LogVueStrings.Confirm.DeletedOne, 1]);
         await RefreshCountsAsync();
     }
 
@@ -669,7 +668,9 @@
 
         if (deleted is int count)
         {
-            Toasts.Success($"Deleted {count.ToString("N0", CultureInfo.CurrentCulture)} {(count == 1 ? "entry" : "entries")}.");
+            Toasts.Success(count == 1
+                ? T[LogVueStrings.Confirm.DeletedOne, count.ToString("N0", CultureInfo.CurrentCulture)]
+                : T[LogVueStrings.Confirm.DeletedMany, count.ToString("N0", CultureInfo.CurrentCulture)]);
             selected = null;
             await RefreshAsync();
         }
@@ -698,12 +699,12 @@
 
         if (filter.ExceptionsOnly)
         {
-            parts.Add("with exceptions");
+            parts.Add(T[LogVueStrings.Range.WithExceptions]);
         }
 
         if (filter.Range != TimeRange.All)
         {
-            parts.Add(filter.Range == TimeRange.Custom ? "custom time range" : filter.Range.Label.ToLowerInvariant());
+            parts.Add(filter.Range == TimeRange.Custom ? T[LogVueStrings.Range.CustomTime] : RangeText.Label(T, filter.Range));
         }
 
         return string.Join(" · ", parts);
@@ -719,10 +720,10 @@
         string? existingName = savedQueries?.FirstOrDefault(q => q.Query == filter.Query)?.Name;
 
         string? name = await promptDialog.ShowAsync(
-            "Save query",
-            "Name",
+            T[LogVueStrings.Confirm.SaveQuery],
+            T[LogVueStrings.Confirm.Name],
             existingName,
-            "Save",
+            T[LogVueStrings.Common.Save],
             description: filter.Query,
             maxLength: 128);
 
@@ -739,16 +740,16 @@
             return;
         }
 
-        Toasts.Success($"Saved “{result.Value.Name}”.");
+        Toasts.Success(T[LogVueStrings.Confirm.Saved, result.Value.Name]);
         await LoadSavedQueriesAsync();
     }
 
     private async Task DeleteSavedQueryAsync(SavedQueryDto query)
     {
         bool confirmed = await confirmDialog.ShowAsync(
-            "Delete saved query?",
-            $"“{query.Name}” will be removed. Log entries are not affected.",
-            "Delete",
+            T[LogVueStrings.Confirm.DeleteQuery],
+            T[LogVueStrings.Confirm.DeleteQueryBody, query.Name],
+            T[LogVueStrings.Common.Delete],
             isDestructive: true);
 
         if (!confirmed)
@@ -779,7 +780,7 @@
         if (result.IsSuccess)
         {
             minimumLevel = level;
-            Toasts.Success($"Now storing {level} and above.");
+            Toasts.Success(T[LogVueStrings.Store.NowStoring, level]);
         }
         else
         {

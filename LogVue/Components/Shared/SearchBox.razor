@@ -2,26 +2,26 @@
     <form class="lv-search @(Error is null ? null : "lv-search-invalid")" @onsubmit="Submit" role="search" title="@Error">
         <Icon Name="search" Class="lv-search-icon" />
         <input id="lv-search" class="lv-search-input" type="text" spellcheck="false" autocomplete="off"
-               placeholder="Search, or filter: StatusCode = 500 and SourceContext like '%Orders%'"
-               aria-label="Search or filter the log"
+               placeholder="@T[LogVueStrings.Logs.SearchPlaceholder]"
+               aria-label="@T[LogVueStrings.Logs.SearchLabel]"
                @bind="text" @bind:event="oninput" />
         @if (!string.IsNullOrEmpty(text))
         {
-            <button type="button" class="lv-icon-button" title="Clear" @onclick="Clear">
+            <button type="button" class="lv-icon-button" title="@T[LogVueStrings.Common.Clear]" @onclick="Clear">
                 <Icon Name="x" />
             </button>
         }
         @if (CanSave && !string.IsNullOrWhiteSpace(Query))
         {
-            <button type="button" class="lv-icon-button" title="Save this query" @onclick="OnSave">
+            <button type="button" class="lv-icon-button" title="@T[LogVueStrings.Logs.SaveThisQuery]" @onclick="OnSave">
                 <Icon Name="bookmark" />
             </button>
         }
-        <button type="button" class="lv-icon-button @(showHelp ? "is-active" : null)" title="Query syntax"
+        <button type="button" class="lv-icon-button @(showHelp ? "is-active" : null)" title="@T[LogVueStrings.Logs.QuerySyntax]"
                 aria-expanded="@showHelp" @onclick="() => showHelp = !showHelp">
             <Icon Name="help" />
         </button>
-        <kbd class="lv-kbd" title="Press / to search">/</kbd>
+        <kbd class="lv-kbd" title="@T[LogVueStrings.Logs.PressSlash]">/</kbd>
     </form>
 
     @if (showHelp)

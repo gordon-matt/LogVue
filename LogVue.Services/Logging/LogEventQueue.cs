@@ -32,15 +32,7 @@ public sealed class LogEventQueue : ILogEventWriter
     /// When <see cref="LogVueOptions.IgnoreDashboardRequests"/> is set, an event whose <c>RequestPath</c> or
     /// <c>Path</c> is under <see cref="LogVueOptions.BasePath"/> is discarded and this still returns <see langword="true"/>.
     /// </remarks>
-    public bool TryWrite(LogEventData logEvent)
-    {
-        if (IsDashboardTraffic(logEvent))
-        {
-            return true;
-        }
-
-        return channel.Writer.TryWrite(logEvent);
-    }
+    public bool TryWrite(LogEventData logEvent) => IsDashboardTraffic(logEvent) || channel.Writer.TryWrite(logEvent);
 
     /// <summary>
     /// Requests for the dashboard are logged by the host like any other request. Storing them

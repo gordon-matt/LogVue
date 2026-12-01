@@ -68,22 +68,23 @@ public sealed class TimeDisplay
         $"{ToDisplay(utc).ToString("dddd, d MMMM yyyy HH:mm:ss.fff", CultureInfo.InvariantCulture)} ({Label})";
 
     /// <summary>
-    /// How long ago the instant was: "just now" when it is in the future or under a second, then seconds, minutes, hours, or days.
+    /// How long ago the instant was. Under a second, or in the future, the text is "just now" in the invariant pack.
     /// </summary>
     /// <param name="utc">The stored timestamp.</param>
     /// <param name="nowUtc">The clock to measure from.</param>
+    /// <param name="localizer">The localizer for the relative phrase.</param>
     /// <returns>A short phrase such as <c>5m ago</c>.</returns>
-    public static string Relative(DateTime utc, DateTime nowUtc)
+    public static string Relative(DateTime utc, DateTime nowUtc, IStringLocalizer localizer)
     {
         var elapsed = nowUtc - utc;
 
         return elapsed.TotalSeconds switch
         {
-            < 0 => "just now",
-            < 60 => $"{(int)elapsed.TotalSeconds}s ago",
-            < 3600 => $"{(int)elapsed.TotalMinutes}m ago",
-            < 86400 => $"{(int)elapsed.TotalHours}h ago",
-            _ => $"{(int)elapsed.TotalDays}d ago",
+            < 0 => localizer[LogVueStrings.Time.JustNow],
+            < 60 => localizer[LogVueStrings.Time.SecondsAgo, (int)elapsed.TotalSeconds],
+            < 3600 => localizer[LogVueStrings.Time.MinutesAgo, (int)elapsed.TotalMinutes],
+            < 86400 => localizer[LogVueStrings.Time.HoursAgo, (int)elapsed.TotalHours],
+            _ => localizer[LogVueStrings.Time.DaysAgo, (int)elapsed.TotalDays],
         };
     }
 }

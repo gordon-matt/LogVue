@@ -7,7 +7,7 @@
     <span class="lv-cell-meta" role="cell">
         @if (Entry.Exception is not null)
         {
-            <span class="lv-exception-flag" title="Has an exception"><Icon Name="bug" /></span>
+            <span class="lv-exception-flag" title="@T[LogVueStrings.Logs.HasException]"><Icon Name="bug" /></span>
         }
         @if (SourceName is not null)
         {

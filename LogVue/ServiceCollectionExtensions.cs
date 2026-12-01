@@ -1,5 +1,6 @@
 using Heroicsoft.NetForge.Abstractions.Auth;
 using Heroicsoft.NetForge.Components;
+using Localize.Components;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace LogVue;
@@ -29,6 +30,7 @@ public static class ServiceCollectionExtensions
             services.TryAddSingleton<IAuthProviderService>(new AuthProviderService(AuthProvider.Identity, null));
             services.AddNetForgeComponents();
             services.AddNetForgeMenuContributor<LogVueMenuContributor>();
+            services.AddLocalizeLanguageSwitch();
 
             return services;
         }

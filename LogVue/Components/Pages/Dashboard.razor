@@ -6,27 +6,27 @@
         <HostMenu />
     </TopbarMenu>
     <Sidebar>
-        <nav class="nf-sidebar" id="nf-sidebar" aria-label="Overview">
+        <nav class="nf-sidebar" id="nf-sidebar" aria-label="@T[LogVueStrings.Dash.Overview]">
             <BrandLink />
             <div class="nf-sidebar-scroll">
                 <SectionNav />
-                <p class="lv-muted lv-small">Tiles and charts follow the range in the header. Open a tile to search that slice.</p>
+                <p class="lv-muted lv-small">@T[LogVueStrings.Dash.Intro]</p>
             </div>
             <div class="nf-sidebar-footer">
-                <h3 class="lv-sidebar-heading">Log store</h3>
+                <h3 class="lv-sidebar-heading">@T[LogVueStrings.Store.Heading]</h3>
                 <dl class="lv-store-facts">
-                    <dt><Icon Name="database" /> Provider</dt>
+                    <dt><Icon Name="database" /> @T[LogVueStrings.Common.Provider]</dt>
                     <dd>@(summary?.ProviderName ?? "–")</dd>
-                    <dt>Entries</dt>
+                    <dt>@T[LogVueStrings.Common.Entries]</dt>
                     <dd>@(summary is null ? "–" : summary.TotalCount.ToString("N0", CultureInfo.CurrentCulture))</dd>
-                    <dt>Oldest</dt>
+                    <dt>@T[LogVueStrings.Common.Oldest]</dt>
                     <dd title="@(summary?.OldestUtc is DateTime oldest ? time.FormatLong(oldest) : null)">
-                        @(summary?.OldestUtc is DateTime o ? TimeDisplay.Relative(o, UtcNow) : "–")
+                        @(summary?.OldestUtc is DateTime o ? TimeDisplay.Relative(o, UtcNow, T) : "–")
                     </dd>
                 </dl>
-                <p class="lv-muted lv-small">Storing @minimumLevel and above.</p>
+                <p class="lv-muted lv-small">@T[LogVueStrings.Store.StoringLevel, minimumLevel]</p>
                 <a class="lv-button lv-button-block" href="@LogsHref(filter)">
-                    <Icon Name="search" /> Search the logs
+                    <Icon Name="search" /> @T[LogVueStrings.Store.SearchLogs]
                 </a>
             </div>
         </nav>
@@ -34,13 +34,13 @@
     <TopbarEnd>
         <div class="lv-topbar-actions">
             <TimeRangePicker Filter="filter" Time="time" OnChange="ApplyFilter" />
-            <button type="button" class="lv-icon-button" title="Refresh" disabled="@isLoading" @onclick="RefreshAsync">
+            <button type="button" class="lv-icon-button" title="@T[LogVueStrings.Common.Refresh]" disabled="@isLoading" @onclick="RefreshAsync">
                 <Icon Name="refresh" Class="@(isLoading ? "lv-spin" : null)" />
             </button>
-            <button type="button" class="lv-icon-button lv-zone-button" title="@($"Showing times in {time.Label}. Switch to {(showUtc ? browserTime.Label : "UTC")}.")"
+            <button type="button" class="lv-icon-button lv-zone-button" title="@T[LogVueStrings.Logs.ShowingTimes, time.Label, showUtc ? browserTime.Label : T[LogVueStrings.Common.Utc]]"
                     @onclick="ToggleUtcAsync">
                 <Icon Name="globe" />
-                <span>@(showUtc ? "UTC" : "Local")</span>
+                <span>@(showUtc ? T[LogVueStrings.Common.Utc] : T[LogVueStrings.Common.Local])</span>
             </button>
             <ThemeToggle />
         </div>
@@ -49,7 +49,7 @@
         <div class="lv-dashboard">
             <header class="lv-dash-head">
                 <div>
-                    <h1>Overview</h1>
+                    <h1>@T[LogVueStrings.Dash.Overview]</h1>
                     <p class="lv-muted">@WindowCaption</p>
                 </div>
             </header>
@@ -67,21 +67,18 @@
             {
                 <div class="lv-empty lv-dash-empty">
                     <Icon Name="alert" Class="lv-empty-icon" />
-                    <h2>The log store could not be read</h2>
+                    <h2>@T[LogVueStrings.Logs.CouldNotRead]</h2>
                     <p>@loadError</p>
-                    <button type="button" class="lv-button" @onclick="RefreshAsync">Try again</button>
+                    <button type="button" class="lv-button" @onclick="RefreshAsync">@T[LogVueStrings.Common.TryAgain]</button>
                 </div>
             }
             else if (insights is not null && Total == 0)
             {
                 <div class="lv-empty lv-dash-empty">
                     <Icon Name="clock" Class="lv-empty-icon" />
-                    <h2>No events in this range</h2>
-                    <p>
-                        Events written through <code>.WriteTo.LogVue(services)</code> at
-                        <strong>@minimumLevel</strong> or above will show up here.
-                    </p>
-                    <a class="lv-button" href="@LogsHref(filter with { Range = TimeRange.All })">Search all logs</a>
+                    <h2>@T[LogVueStrings.Dash.NoEvents]</h2>
+                    <p>@T[LogVueStrings.Dash.NoEventsBody, minimumLevel]</p>
+                    <a class="lv-button" href="@LogsHref(filter with { Range = TimeRange.All })">@T[LogVueStrings.Dash.SearchAll]</a>
                 </div>
             }
             else if (insights is not null)
@@ -98,47 +95,47 @@
                         </a>
                     }
                     <a class="lv-stat lv-level-error" href="@ExceptionsHref()">
-                        <span class="lv-stat-label"><Icon Name="alert" Size="14" /> Exceptions</span>
+                        <span class="lv-stat-label"><Icon Name="alert" Size="14" /> @T[LogVueStrings.Dash.Exceptions]</span>
                         <span class="lv-stat-value">@insights.ExceptionCount.ToString("N0", CultureInfo.CurrentCulture)</span>
                         <span class="lv-stat-delta @DeltaClass(insights.ExceptionCount, insights.PreviousExceptionCount, increaseIsBad: true)">
                             @(Delta(insights.ExceptionCount, insights.PreviousExceptionCount) ?? Rate(insights.ExceptionCount))
                         </span>
                     </a>
                     <a class="lv-stat" href="@LogsHref(filter)">
-                        <span class="lv-stat-label"><Icon Name="logs" Size="14" /> Total</span>
+                        <span class="lv-stat-label"><Icon Name="logs" Size="14" /> @T[LogVueStrings.Dash.Total]</span>
                         <span class="lv-stat-value">@Total.ToString("N0", CultureInfo.CurrentCulture)</span>
                         <span class="lv-stat-delta lv-muted">@Rate(Total)</span>
                     </a>
                 </div>
 
                 <section class="lv-panel">
-                    <h2>Volume <span class="lv-muted">@BucketCaption</span></h2>
+                    <h2>@T[LogVueStrings.Dash.Volume] <span class="lv-muted">@BucketCaption</span></h2>
                     <Chart Config="InsightsCharts.Volume(VolumeLabels, insights.Volume)" Height="md" />
                 </section>
 
                 <div class="lv-dash-split">
                     <section class="lv-panel">
-                        <h2>By level</h2>
+                        <h2>@T[LogVueStrings.Dash.ByLevel]</h2>
                         <Chart Config="InsightsCharts.Levels(insights.Levels)" Height="md" />
                     </section>
                     <section class="lv-panel">
-                        <h2>Top sources</h2>
+                        <h2>@T[LogVueStrings.Dash.TopSources]</h2>
                         @if (insights.TopSources.Count == 0)
                         {
-                            <p class="lv-muted">No <code>SourceContext</code> on events in this range.</p>
+                            <p class="lv-muted">@T[LogVueStrings.Dash.NoSource]</p>
                         }
                         else
                         {
-                            <Chart Config="InsightsCharts.Names(insights.TopSources)" Height="md" />
+                            <Chart Config="InsightsCharts.Names(insights.TopSources, T[LogVueStrings.Dash.ChartEvents])" Height="md" />
                         }
                     </section>
                 </div>
 
                 <section class="lv-panel">
-                    <h2>Repeating messages</h2>
+                    <h2>@T[LogVueStrings.Dash.Repeating]</h2>
                     @if (insights.TopTemplates.Count == 0)
                     {
-                        <p class="lv-muted">Nothing to group yet.</p>
+                        <p class="lv-muted">@T[LogVueStrings.Dash.NothingToGroup]</p>
                     }
                     else
                     {

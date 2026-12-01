@@ -15,7 +15,7 @@
                 <button type="button" role="menuitemradio" aria-checked="@(Filter.Range == preset)"
                         class="lv-menu-item @(Filter.Range == preset ? "is-selected" : null)"
                         @onclick="() => SelectAsync(preset)">
-                    <span>@preset.Label</span>
+                    <span>@RangeText.Label(T, preset)</span>
                     @if (Filter.Range == preset)
                     {
                         <Icon Name="check" />
@@ -24,17 +24,17 @@
             }
 
             <form class="lv-range-custom" @onsubmit="ApplyCustomAsync">
-                <div class="lv-menu-heading">Custom range <span class="lv-muted">(@Time.Label)</span></div>
+                <div class="lv-menu-heading">@T[LogVueStrings.Range.Custom] <span class="lv-muted">(@Time.Label)</span></div>
                 <label class="lv-field">
-                    <span>From</span>
+                    <span>@T[LogVueStrings.Range.From]</span>
                     <input class="lv-input" type="datetime-local" step="1" @bind="customFrom" />
                 </label>
                 <label class="lv-field">
-                    <span>To</span>
+                    <span>@T[LogVueStrings.Range.To]</span>
                     <input class="lv-input" type="datetime-local" step="1" @bind="customTo" />
                 </label>
                 <button type="submit" class="lv-button lv-button-primary" disabled="@(customFrom is null && customTo is null)">
-                    Apply
+                    @T[LogVueStrings.Common.Apply]
                 </button>
             </form>
         </div>
@@ -56,13 +56,13 @@
     [Parameter] public EventCallback<DashboardFilter> OnChange { get; set; }
 
     private string Label => Filter.Range != TimeRange.Custom
-        ? Filter.Range.Label
+        ? RangeText.Label(T, Filter.Range)
         : (Filter.FromUtc, Filter.ToUtc) switch
         {
             (DateTime from, DateTime to) => $"{Short(from)} – {Short(to)}",
-            (DateTime from, null) => $"Since {Short(from)}",
-            (null, DateTime to) => $"Before {Short(to)}",
-            _ => TimeRange.All.Label,
+            (DateTime from, null) => T[LogVueStrings.Range.Since, Short(from)],
+            (null, DateTime to) => T[LogVueStrings.Range.Before, Short(to)],
+            _ => RangeText.Label(T, TimeRange.All),
         };
 
     private string Short(DateTime utc) => Time.ToDisplay(utc).ToString("MMM d HH:mm", CultureInfo.InvariantCulture);

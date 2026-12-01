@@ -3,25 +3,25 @@
 @inject ToastService Toasts
 @inject TimeProvider TimeProvider
 
-<aside class="lv-details" aria-label="Entry details">
+<aside class="lv-details" aria-label="@T[LogVueStrings.Details.Label]">
     <header class="lv-details-head">
         <LevelBadge Level="Entry.Level" />
         <div class="lv-details-when">
             <span class="lv-mono">@Time.Format(Entry.Timestamp)</span>
-            <span class="lv-muted lv-small">@TimeDisplay.Relative(Entry.Timestamp, TimeProvider.GetUtcNow().UtcDateTime)</span>
+            <span class="lv-muted lv-small">@TimeDisplay.Relative(Entry.Timestamp, TimeProvider.GetUtcNow().UtcDateTime, T)</span>
         </div>
         <div class="lv-details-actions">
-            <button type="button" class="lv-icon-button" title="Copy as JSON" @onclick="CopyJsonAsync">
+            <button type="button" class="lv-icon-button" title="@T[LogVueStrings.Details.CopyJson]" @onclick="CopyJsonAsync">
                 <Icon Name="copy" />
             </button>
             @if (!ReadOnly)
             {
-                <button type="button" class="lv-icon-button lv-danger-hover" title="Delete this entry"
+                <button type="button" class="lv-icon-button lv-danger-hover" title="@T[LogVueStrings.Details.DeleteEntry]"
                         @onclick="() => OnDelete.InvokeAsync(Entry)">
                     <Icon Name="trash" />
                 </button>
             }
-            <button type="button" class="lv-icon-button" title="Close (Esc)" @onclick="OnClose">
+            <button type="button" class="lv-icon-button" title="@T[LogVueStrings.Details.Close]" @onclick="OnClose">
                 <Icon Name="x" />
             </button>
         </div>
@@ -29,7 +29,7 @@
 
     <div class="lv-details-body">
         <section>
-            <h4>Message</h4>
+            <h4>@T[LogVueStrings.Logs.Message]</h4>
             <div class="lv-message-full"><MessageView Segments="Entry.Segments" /></div>
         </section>
 
@@ -37,9 +37,9 @@
         {
             <section>
                 <h4>
-                    Exception
+                    @T[LogVueStrings.Details.Exception]
                     <button type="button" class="lv-link-button" @onclick="CopyExceptionAsync">
-                        <Icon Name="copy" /> Copy
+                        <Icon Name="copy" /> @T[LogVueStrings.Common.Copy]
                     </button>
                 </h4>
                 <div class="lv-exception">
@@ -53,10 +53,10 @@
         }
 
         <section>
-            <h4>Properties <span class="lv-muted">@Entry.Properties.Count</span></h4>
+            <h4>@T[LogVueStrings.Details.Properties] <span class="lv-muted">@Entry.Properties.Count</span></h4>
             @if (Entry.Properties.Count == 0)
             {
-                <p class="lv-muted lv-small">This event has no properties.</p>
+                <p class="lv-muted lv-small">@T[LogVueStrings.Details.NoProperties]</p>
             }
             else
             {
@@ -68,11 +68,11 @@
                                 <th scope="row" title="@property.Name">@property.Name</th>
                                 <td class="lv-mono">@property.Value</td>
                                 <td class="lv-props-actions">
-                                    <button type="button" class="lv-icon-button" title="Only entries where @property.Name is this value"
+                                    <button type="button" class="lv-icon-button" title="@T[LogVueStrings.Details.OnlyWhere, property.Name]"
                                             @onclick="() => OnFilter.InvokeAsync(LogQueryText.Condition(property.Name, property.Value))">
                                         <Icon Name="equal" />
                                     </button>
-                                    <button type="button" class="lv-icon-button" title="Exclude entries where @property.Name is this value"
+                                    <button type="button" class="lv-icon-button" title="@T[LogVueStrings.Details.ExcludeWhere, property.Name]"
                                             @onclick="() => OnFilter.InvokeAsync(LogQueryText.Condition(property.Name, property.Value, exclude: true))">
                                         <Icon Name="not-equal" />
                                     </button>
@@ -86,10 +86,10 @@
 
         <section>
             <h4>
-                Template
-                <button type="button" class="lv-link-button" title="Only entries from this template"
+                @T[LogVueStrings.Details.Template]
+                <button type="button" class="lv-link-button" title="@T[LogVueStrings.Details.OnlyTemplate]"
                         @onclick="FilterByTemplateAsync">
-                    <Icon Name="equal" /> Filter
+                    <Icon Name="equal" /> @T[LogVueStrings.Common.Filter]
                 </button>
             </h4>
             <code class="lv-template">@Entry.MessageTemplate</code>
@@ -133,7 +133,7 @@
                 : "lv-frame-message";
     }
 
-    private Task CopyExceptionAsync() => CopyAsync(Entry.Exception ?? string.Empty, "Exception copied.");
+    private Task CopyExceptionAsync() => CopyAsync(Entry.Exception ?? string.Empty, T[LogVueStrings.Details.ExceptionCopied]);
 
     private Task FilterByTemplateAsync() =>
         OnFilter.InvokeAsync(LogQueryText.Condition("messageTemplate", Entry.MessageTemplate));
@@ -151,7 +151,7 @@
             Properties = Entry.Properties.ToDictionary(p => p.Name, p => p.Value),
         }, JsonOptions);
 
-        return CopyAsync(json, "Entry copied as JSON.");
+        return CopyAsync(json, T[LogVueStrings.Details.EntryCopied]);
     }
 
     private async Task CopyAsync(string text, string confirmation)
@@ -162,7 +162,7 @@
         }
         else
         {
-            Toasts.Error("The browser did not allow copying to the clipboard.");
+            Toasts.Error(T[LogVueStrings.Details.CopyFailed]);
         }
     }
 }

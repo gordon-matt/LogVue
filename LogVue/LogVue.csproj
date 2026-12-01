@@ -27,5 +27,6 @@
 	<ItemGroup>
 		<PackageReference Include="Heroicsoft.NetForge.Components" />
 		<PackageReference Include="Heroicsoft.NetForge.WebAssets" />
+		<PackageReference Include="Localize.Components" />
 	</ItemGroup>
 </Project>

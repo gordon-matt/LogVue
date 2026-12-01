@@ -36,7 +36,7 @@ public class LogInsightsTests : IDisposable
         Assert.Equal(0, insights.Levels.Single(l => l.Level == LogVueLevel.Error).Count);
         Assert.Equal(1, insights.ExceptionCount);
 
-        IReadOnlyList<LevelCountDto> previous = insights.PreviousLevels!;
+        var previous = insights.PreviousLevels!;
         Assert.Equal(1, previous.Single(l => l.Level == LogVueLevel.Error).Count);
         Assert.Equal(0, previous.Single(l => l.Level == LogVueLevel.Fatal).Count);
         Assert.Equal(1, insights.PreviousExceptionCount);

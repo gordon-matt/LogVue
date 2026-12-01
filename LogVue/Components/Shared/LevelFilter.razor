@@ -1,4 +1,4 @@
-<ul class="lv-levels" role="group" aria-label="Levels">
+<ul class="lv-levels" role="group" aria-label="@T[LogVueStrings.Range.Levels]">
     @foreach (var level in LogLevels.All)
     {
         bool isSelected = Filter.Levels.Contains(level);
@@ -8,7 +8,7 @@
         <li>
             <button type="button" aria-pressed="@isSelected"
                     class="lv-level-item lv-level-@name @(isSelected ? "is-selected" : Filter.Levels.Count > 0 ? "is-dimmed" : null)"
-                    title="@(isSelected ? $"Stop filtering on {level}" : $"Show {level}")"
+                    title="@(isSelected ? T[LogVueStrings.Range.StopLevel, level] : T[LogVueStrings.Range.ShowLevel, level])"
                     @onclick="() => OnChange.InvokeAsync(Filter.ToggleLevel(level))">
                 <span class="lv-level-check"><Icon Name="check" /></span>
                 <span class="lv-level-name">@level</span>
@@ -23,7 +23,7 @@
     <input type="checkbox" checked="@Filter.ExceptionsOnly"
            @onchange="e => OnChange.InvokeAsync(Filter with { ExceptionsOnly = e.Value is true })" />
     <span class="lv-switch-track"></span>
-    <span>Only with exceptions</span>
+    <span>@T[LogVueStrings.Range.ExceptionsOnly]</span>
 </label>
 
 @code {

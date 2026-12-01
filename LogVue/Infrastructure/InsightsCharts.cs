@@ -77,44 +77,41 @@ internal static class InsightsCharts
         };
     }
 
-    public static object Names(IReadOnlyList<LogNameCountDto> items)
+    public static object Names(IReadOnlyList<LogNameCountDto> items, string eventsLabel) => new
     {
-        return new
+        type = "bar",
+        data = new
         {
-            type = "bar",
-            data = new
-            {
-                labels = items.Select(i => Shorten(i.Name)).ToArray(),
-                datasets = new[]
+            labels = items.Select(i => Shorten(i.Name)).ToArray(),
+            datasets = new[]
                 {
                     new
                     {
-                        label = "Events",
+                        label = eventsLabel,
                         data = items.Select(i => i.Count).ToArray(),
                         backgroundColor = "#4f46e5",
                         borderRadius = 3,
                         borderWidth = 0,
                     },
                 },
-            },
-            options = new
+        },
+        options = new
+        {
+            indexAxis = "y",
+            responsive = true,
+            maintainAspectRatio = false,
+            scales = new
             {
-                indexAxis = "y",
-                responsive = true,
-                maintainAspectRatio = false,
-                scales = new
-                {
-                    x = new { beginAtZero = true, ticks = new { precision = 0 } },
-                    y = new { grid = new { display = false } },
-                },
-                plugins = new
-                {
-                    legend = new { display = false },
-                    tooltip = new { nfFormat = ChartFormats.Integer },
-                },
+                x = new { beginAtZero = true, ticks = new { precision = 0 } },
+                y = new { grid = new { display = false } },
             },
-        };
-    }
+            plugins = new
+            {
+                legend = new { display = false },
+                tooltip = new { nfFormat = ChartFormats.Integer },
+            },
+        },
+    };
 
     private static long Count(LogVolumePointDto point, LogVueLevel level) =>
         point.Levels.FirstOrDefault(l => l.Level == level)?.Count ?? 0;

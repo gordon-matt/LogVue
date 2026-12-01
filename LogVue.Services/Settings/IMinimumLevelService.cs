@@ -17,11 +17,15 @@ public interface IMinimumLevelService
     Result Set(LogVueLevel level);
 }
 
-/// <summary>Applies the dashboard's level picker to the registered level gate.</summary>
+/// <summary>
+/// Applies the dashboard's level picker to the registered level gate. Scoped, so the rejection
+/// message uses the caller's localizer. The level itself stays on the singleton gate.
+/// </summary>
 public sealed class MinimumLevelService(
     ILogger<MinimumLevelService> logger,
     IOptions<LogVueOptions> options,
-    ILogLevelGate levels) : IMinimumLevelService
+    ILogLevelGate levels,
+    IStringLocalizer localizer) : IMinimumLevelService
 {
     /// <inheritdoc/>
     public LogVueLevel Current => levels.Current;
@@ -36,7 +40,7 @@ public sealed class MinimumLevelService(
 
         if (!Enum.IsDefined(level))
         {
-            return Result.Invalid(new ValidationError(nameof(level), $"'{level}' is not a log level."));
+            return Result.Invalid(new ValidationError(nameof(level), localizer[LogVueStrings.Errors.NotALevel, level]));
         }
 
         var previous = levels.Current;

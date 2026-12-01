@@ -1,8 +1,10 @@
 global using LogVue.Infrastructure;
 global using LogVue.Models;
+global using LogVue.Providers;
 global using LogVue.Services;
+global using LogVue.Services.Localization;
 global using Microsoft.AspNetCore.Builder;
 global using Microsoft.AspNetCore.Http;
 global using Microsoft.Extensions.DependencyInjection;
-global using LogVue.Providers;
+global using Microsoft.Extensions.Localization;
 global using Microsoft.Extensions.Options;

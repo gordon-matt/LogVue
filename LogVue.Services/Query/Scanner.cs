@@ -2,7 +2,7 @@
 
 namespace LogVue.Services.Query;
 
-internal sealed class Scanner(string source)
+internal sealed class Scanner(string source, IStringLocalizer localizer)
 {
     private static readonly Dictionary<string, TokenType> Keywords = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -69,7 +69,7 @@ internal sealed class Scanner(string source)
                 break;
 
             default:
-                throw new LogQueryException($"Unexpected character '{c}' at position {current}.");
+                throw new LogQueryException(localizer[LogVueStrings.Errors.UnexpectedChar, c, current]);
         }
     }
 
@@ -95,7 +95,7 @@ internal sealed class Scanner(string source)
 
         if (IsAtEnd)
         {
-            throw new LogQueryException($"Unterminated string starting at position {start + 1}.");
+            throw new LogQueryException(localizer[LogVueStrings.Errors.Unterminated, start + 1]);
         }
 
         // The closing quote.
@@ -143,8 +143,7 @@ internal sealed class Scanner(string source)
 
         if (!source[wordStart..current].Equals("like", StringComparison.OrdinalIgnoreCase))
         {
-            throw new LogQueryException(
-                $"Unexpected input at position {wordStart + 1}: \"not\" can only be used as \"not like\".");
+            throw new LogQueryException(localizer[LogVueStrings.Errors.NotLikeOnly, wordStart + 1]);
         }
 
         AddToken(TokenType.NotLike);

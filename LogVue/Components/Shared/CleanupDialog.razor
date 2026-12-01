@@ -5,16 +5,16 @@
 {
     <div class="lv-modal-backdrop" @onclick="Cancel"></div>
     <div class="lv-modal lv-modal-wide" role="dialog" aria-modal="true" aria-labelledby="lv-cleanup-title">
-        <h2 class="lv-modal-title" id="lv-cleanup-title">Delete log entries</h2>
-        <p class="lv-muted lv-small">Entries are deleted from the database permanently.</p>
+        <h2 class="lv-modal-title" id="lv-cleanup-title">@T[LogVueStrings.Cleanup.Title]</h2>
+        <p class="lv-muted lv-small">@T[LogVueStrings.Cleanup.Permanent]</p>
 
         <div class="lv-choices" role="radiogroup">
             <label class="lv-choice @(mode == CleanupMode.Matching ? "is-selected" : null) @(hasCriteria ? null : "is-disabled")">
                 <input type="radio" name="lv-cleanup" checked="@(mode == CleanupMode.Matching)" disabled="@(!hasCriteria || isDeleting)"
                        @onchange="() => SetModeAsync(CleanupMode.Matching)" />
                 <span>
-                    <strong>Entries matching the current view</strong>
-                    <span class="lv-muted lv-small">@(hasCriteria ? viewDescription : "Set a filter first; with none, this is everything.")</span>
+                    <strong>@T[LogVueStrings.Cleanup.Matching]</strong>
+                    <span class="lv-muted lv-small">@(hasCriteria ? viewDescription : T[LogVueStrings.Cleanup.MatchingNeedsFilter])</span>
                 </span>
             </label>
 
@@ -23,12 +23,12 @@
                        @onchange="() => SetModeAsync(CleanupMode.OlderThan)" />
                 <span>
                     <strong>
-                        Entries older than
+                        @T[LogVueStrings.Cleanup.OlderThan]
                         <input class="lv-input lv-input-inline" type="number" min="1" max="36500" disabled="@isDeleting"
                                @bind="days" @bind:after="DaysChangedAsync" @onclick:stopPropagation="true" />
-                        days
+                        @T[LogVueStrings.Cleanup.Days]
                     </strong>
-                    <span class="lv-muted lv-small">Before @CutoffUtc.ToString("u", CultureInfo.InvariantCulture)</span>
+                    <span class="lv-muted lv-small">@T[LogVueStrings.Cleanup.Before, CutoffUtc.ToString("u", CultureInfo.InvariantCulture)]</span>
                 </span>
             </label>
 
@@ -36,8 +36,8 @@
                 <input type="radio" name="lv-cleanup" checked="@(mode == CleanupMode.Everything)" disabled="@isDeleting"
                        @onchange="() => SetModeAsync(CleanupMode.Everything)" />
                 <span>
-                    <strong>Everything</strong>
-                    <span class="lv-muted lv-small">Empties the log store.</span>
+                    <strong>@T[LogVueStrings.Cleanup.Everything]</strong>
+                    <span class="lv-muted lv-small">@T[LogVueStrings.Cleanup.Empties]</span>
                 </span>
             </label>
         </div>
@@ -46,12 +46,12 @@
             @if (isDeleting)
             {
                 <span class="lv-spinner lv-spinner-small"></span>
-                <span>Deleting… on a large store this can take a while.</span>
+                <span>@T[LogVueStrings.Cleanup.Deleting]</span>
             }
             else if (count is null)
             {
                 <span class="lv-spinner lv-spinner-small"></span>
-                <span>Counting…</span>
+                <span>@T[LogVueStrings.Cleanup.Counting]</span>
             }
             else if (countError is not null)
             {
@@ -59,14 +59,16 @@
             }
             else
             {
-                <span><strong>@count.Value.ToString("N0", CultureInfo.CurrentCulture)</strong> @(count == 1 ? "entry" : "entries") will be deleted.</span>
+                <span>@(count == 1
+                    ? T[LogVueStrings.Cleanup.WillDeleteOne, count.Value.ToString("N0", CultureInfo.CurrentCulture)]
+                    : T[LogVueStrings.Cleanup.WillDeleteMany, count.Value.ToString("N0", CultureInfo.CurrentCulture)])</span>
             }
         </p>
 
         <div class="lv-modal-actions">
-            <button type="button" class="lv-button" disabled="@isDeleting" @onclick="Cancel">Cancel</button>
+            <button type="button" class="lv-button" disabled="@isDeleting" @onclick="Cancel">@T[LogVueStrings.Common.Cancel]</button>
             <button type="button" class="lv-button lv-button-danger" disabled="@(isDeleting || count is null or 0)" @onclick="DeleteAsync">
-                <Icon Name="trash" /> Delete @(count is long n ? n.ToString("N0", CultureInfo.CurrentCulture) : null)
+                <Icon Name="trash" /> @T[LogVueStrings.Common.Delete] @(count is long n ? n.ToString("N0", CultureInfo.CurrentCulture) : null)
             </button>
         </div>
     </div>

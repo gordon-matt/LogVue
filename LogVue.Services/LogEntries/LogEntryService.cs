@@ -7,7 +7,8 @@ public sealed partial class LogEntryService(
     ILogVueQueryDialect dialect,
     ILogVueDbContextFactory contextFactory,
     IRepository<LogEntry> entryRepository,
-    IRepository<LogEntryProperty> propertyRepository) : ILogEntryService
+    IRepository<LogEntryProperty> propertyRepository,
+    IStringLocalizer localizer) : ILogEntryService
 {
     private const int MaxPageSize = 1000;
 
@@ -15,7 +16,7 @@ public sealed partial class LogEntryService(
     public Task<Result<LogEntryPageDto>> SearchAsync(
         LogEntrySearchRequest request,
         CancellationToken cancellationToken = default) =>
-        RunAsync("search the log", async () =>
+        RunAsync(LogVueStrings.Errors.SearchLog, async () =>
         {
             var built = BuildPredicate(request.Filter, includeLevels: true);
 
@@ -65,7 +66,7 @@ public sealed partial class LogEntryService(
     public Task<Result<IReadOnlyList<LevelCountDto>>> GetLevelCountsAsync(
         LogFilter filter,
         CancellationToken cancellationToken = default) =>
-        RunAsync("count entries by level", async () =>
+        RunAsync(LogVueStrings.Errors.CountByLevel, async () =>
         {
             var built = BuildPredicate(filter, includeLevels: false);
 
@@ -94,7 +95,7 @@ public sealed partial class LogEntryService(
 
     /// <inheritdoc/>
     public Task<Result<LogStoreSummaryDto>> GetSummaryAsync(CancellationToken cancellationToken = default) =>
-        RunAsync("summarise the log store", async () =>
+        RunAsync(LogVueStrings.Errors.SummariseStore, async () =>
         {
             long total = await entryRepository.LongCountAsync(ContextOptions.ForCancellationToken(cancellationToken));
 
@@ -118,7 +119,7 @@ public sealed partial class LogEntryService(
 
     /// <inheritdoc/>
     public Task<Result<long>> CountMatchingAsync(LogFilter filter, CancellationToken cancellationToken = default) =>
-        RunAsync("count matching entries", async () =>
+        RunAsync(LogVueStrings.Errors.CountMatching, async () =>
         {
             var built = BuildPredicate(filter, includeLevels: true);
 
@@ -137,7 +138,7 @@ public sealed partial class LogEntryService(
             return Result.Forbidden();
         }
 
-        var deleted = await RunAsync("delete an entry", async () =>
+        var deleted = await RunAsync(LogVueStrings.Errors.DeleteEntry, async () =>
             Result<int>.Success(await entryRepository.DeleteAsync(e => e.Id == id, DeleteOptions(cancellationToken))));
 
         return !deleted.IsSuccess
@@ -159,7 +160,7 @@ public sealed partial class LogEntryService(
 
         return !built.IsSuccess
             ? built.To<int>()
-            : await RunAsync("delete matching entries", async () =>
+            : await RunAsync(LogVueStrings.Errors.DeleteMatching, async () =>
         {
             int deleted = await entryRepository.DeleteAsync(built.Value, DeleteOptions(cancellationToken));
 
@@ -182,7 +183,7 @@ public sealed partial class LogEntryService(
 
         var cutoff = ToUtc(cutoffUtc);
 
-        return await RunAsync("delete old entries", async () =>
+        return await RunAsync(LogVueStrings.Errors.DeleteOld, async () =>
         {
             int deleted = await entryRepository.DeleteAsync(e => e.Timestamp < cutoff, DeleteOptions(cancellationToken));
 
@@ -238,7 +239,7 @@ public sealed partial class LogEntryService(
         {
             try
             {
-                predicate = predicate.And(new LogQueryCompiler(dialect).Compile(filter.Query));
+                predicate = predicate.And(new LogQueryCompiler(dialect, localizer).Compile(filter.Query));
             }
             catch (LogQueryException ex)
             {
@@ -293,7 +294,7 @@ public sealed partial class LogEntryService(
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogError(ex, "LogVue could not {Operation}", operation);
-            return Result<T>.Unavailable($"Could not {operation}: {ex.GetBaseException().Message}");
+            return Result<T>.Unavailable(localizer[LogVueStrings.Errors.CouldNot, localizer[operation], ex.GetBaseException().Message]);
         }
     }
 

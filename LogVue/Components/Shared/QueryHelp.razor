@@ -1,28 +1,16 @@
-<div class="lv-popover lv-query-help" role="dialog" aria-label="Query syntax">
+<div class="lv-popover lv-query-help" role="dialog" aria-label="@T[LogVueStrings.Logs.QuerySyntax]">
     <section>
-        <h4>Search</h4>
-        <p>
-            Words are matched anywhere in the message, exception or property values; every word must match.
-            Wrap a phrase in double quotes to match it exactly.
-        </p>
+        <h4>@T[LogVueStrings.Help.Search]</h4>
+        <p>@T[LogVueStrings.Help.SearchBody]</p>
     </section>
 
     <section>
-        <h4>Filter</h4>
-        <p>
-            Compare a property with <code>=</code>, <code>!=</code>, <code>like</code> or <code>not like</code>,
-            and combine comparisons with <code>and</code>, <code>or</code> and parentheses.
-            In <code>like</code>, <code>%</code> matches anything and <code>_</code> one character.
-            Matching ignores case.
-        </p>
-        <p>
-            Besides property names you can use <code>message</code>, <code>messageTemplate</code>,
-            <code>exception</code> and <code>level</code>.
-        </p>
+        <h4>@T[LogVueStrings.Help.Filter]</h4>
+        <p>@T[LogVueStrings.Help.FilterBody]</p>
     </section>
 
     <section>
-        <h4>Examples</h4>
+        <h4>@T[LogVueStrings.Help.Examples]</h4>
         <ul class="lv-examples">
             @foreach (var example in Examples)
             {

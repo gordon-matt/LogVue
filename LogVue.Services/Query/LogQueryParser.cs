@@ -13,8 +13,13 @@ internal static partial class LogQueryParser
     /// </summary>
     private const int MaxSearchTerms = 8;
 
-    public static QueryNode Parse(string query)
+    /// <summary>
+    /// Parses <paramref name="query"/>. <paramref name="localizer"/> supplies the error sentences.
+    /// Callers that are not a service, such as the parser tests, omit it and the shipped packs are used.
+    /// </summary>
+    public static QueryNode Parse(string query, IStringLocalizer? localizer = null)
     {
+        localizer ??= Packs;
         string trimmed = query.Trim();
 
         if (trimmed.Length >= 2 && trimmed[0] == '"' && trimmed[^1] == '"')
@@ -22,7 +27,7 @@ internal static partial class LogQueryParser
             string phrase = trimmed[1..^1];
 
             return string.IsNullOrWhiteSpace(phrase)
-                ? throw new LogQueryException("The quoted search is empty.")
+                ? throw new LogQueryException(localizer[LogVueStrings.Errors.QuotedEmpty])
                 : new TextSearchNode([phrase]);
         }
 
@@ -31,8 +36,11 @@ internal static partial class LogQueryParser
                 .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .Take(MaxSearchTerms)])
-            : new Parser(new Scanner(trimmed).Scan()).Parse();
+            : new Parser(new Scanner(trimmed, localizer).Scan(), localizer).Parse();
     }
+
+    /// <summary>Shipped packs, for a parse that has no request localizer.</summary>
+    private static readonly IStringLocalizer Packs = new LanguagePackLocalizer([]);
 
     /// <summary>Whether <paramref name="query"/> would be parsed as an expression rather than searched as text.</summary>
     public static bool IsExpression(string query) => ExpressionHint().IsMatch(query.Trim());

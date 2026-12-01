@@ -13,7 +13,7 @@ public sealed partial class LogEntryService
     public Task<Result<LogInsightsDto>> GetInsightsAsync(
         LogFilter filter,
         CancellationToken cancellationToken = default) =>
-        RunAsync("summarise log activity", async () =>
+        RunAsync(LogVueStrings.Errors.SummariseActivity, async () =>
         {
             var built = BuildPredicate(filter, includeLevels: true);
 
@@ -24,21 +24,21 @@ public sealed partial class LogEntryService
 
             using var connection = entryRepository.OpenConnection();
 
-            DateTime to = filter.ToUtc ?? DateTime.UtcNow;
-            DateTime from = filter.FromUtc ?? await OldestTimestampAsync(connection, built.Value, to, cancellationToken);
+            var to = filter.ToUtc ?? DateTime.UtcNow;
+            var from = filter.FromUtc ?? await OldestTimestampAsync(connection, built.Value, to, cancellationToken);
 
             if (to <= from)
             {
                 to = from.AddMinutes(1);
             }
 
-            TimeSpan bucket = ChooseBucket(to - from);
+            var bucket = ChooseBucket(to - from);
 
             var levels = await CountLevelsAsync(connection, built.Value, cancellationToken);
             long exceptions = await connection.Query(built.Value).LongCountAsync(e => e.Exception != null, cancellationToken);
 
             var hits = await LoadHitsAsync(connection, built.Value, bucket, cancellationToken);
-            IReadOnlyList<LogVolumePointDto> volume = FillVolume(from, to, bucket, hits);
+            var volume = FillVolume(from, to, bucket, hits);
 
             var sources = await TopSourcesAsync(connection, built.Value, cancellationToken);
             var templates = await TopTemplatesAsync(connection, built.Value, cancellationToken);
@@ -86,7 +86,7 @@ public sealed partial class LogEntryService
             .Select(e => (DateTime?)e.Timestamp)
             .FirstOrDefaultAsync(cancellationToken);
 
-        DateTime from = oldest ?? to.AddHours(-1);
+        var from = oldest ?? to.AddHours(-1);
 
         return from > to ? to.AddHours(-1) : from;
     }
@@ -248,7 +248,7 @@ public sealed partial class LogEntryService
 
         foreach (var hit in hits)
         {
-            DateTime aligned = Align(hit.Timestamp, bucket);
+            var aligned = Align(hit.Timestamp, bucket);
 
             if (!totals.TryGetValue(aligned, out var levels))
             {
@@ -261,7 +261,7 @@ public sealed partial class LogEntryService
 
         var points = new List<LogVolumePointDto>();
 
-        for (DateTime cursor = Align(from, bucket); cursor < to && points.Count < MaxBuckets; cursor = Next(cursor, bucket))
+        for (var cursor = Align(from, bucket); cursor < to && points.Count < MaxBuckets; cursor = Next(cursor, bucket))
         {
             totals.TryGetValue(cursor, out var levels);
 
@@ -290,14 +290,9 @@ public sealed partial class LogEntryService
             return null;
         }
 
-        DateTime to = filter.ToUtc ?? toUtc;
+        var to = filter.ToUtc ?? toUtc;
 
-        if (to <= from)
-        {
-            return null;
-        }
-
-        return filter with { FromUtc = from - (to - from), ToUtc = from };
+        return to <= from ? null : (filter with { FromUtc = from - (to - from), ToUtc = from });
     }
 
     /// <summary>Widens until the window fits on one chart. A month is the coarsest bucket.</summary>
@@ -354,12 +349,12 @@ public sealed partial class LogEntryService
         if (bucket >= TimeSpan.FromHours(1))
         {
             int hours = Math.Max(1, (int)bucket.TotalHours);
-            int hour = (utc.Hour / hours) * hours;
+            int hour = utc.Hour / hours * hours;
             return new DateTime(utc.Year, utc.Month, utc.Day, hour, 0, 0, DateTimeKind.Utc);
         }
 
         int minutes = Math.Max(1, (int)bucket.TotalMinutes);
-        int minute = (utc.Minute / minutes) * minutes;
+        int minute = utc.Minute / minutes * minutes;
         return new DateTime(utc.Year, utc.Month, utc.Day, utc.Hour, minute, 0, DateTimeKind.Utc);
     }
 

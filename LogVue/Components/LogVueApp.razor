@@ -3,7 +3,7 @@
 @inject IOptions<ForgeUiOptions> UiOptions
 
 <!DOCTYPE html>
-<html lang="en" data-theme="@InitialTheme" data-nf-storage-key="@StorageKey" data-nf-theme-area="@ResolvedArea">
+<html lang="@DocumentLanguage" data-theme="@InitialTheme" data-nf-storage-key="@StorageKey" data-nf-theme-area="@ResolvedArea">
 
 <head>
     <meta charset="utf-8" />
@@ -29,7 +29,7 @@
 <body>
     <Routes @rendermode="LogVueRenderMode.Interactive" />
 
-    <div id="lv-boot" class="lv-boot">
+    <div id="lv-boot" class="lv-boot" data-load-error="@T[LogVueStrings.Shell.CouldNotLoad]">
         <div class="lv-boot-panel">
             @if (ForgeBrand.Logo(Shell.Value) is { } logo)
             {
@@ -43,12 +43,12 @@
             {
                 <img class="lv-boot-logo" src="@EmbeddedAssets.Url("Logo.png")" alt="" width="241" height="72" />
             }
-            <div class="nf-spinner" role="status" aria-label="Loading"></div>
+            <div class="nf-spinner" role="status" aria-label="@T[LogVueStrings.Shell.Loading]"></div>
         </div>
     </div>
 
     <script src="_framework/blazor.web.js"
-            onerror="document.getElementById('lv-boot').innerHTML='<p>The dashboard script could not be loaded. Check that the host serves static web assets.</p>'"></script>
+            onerror="var boot=document.getElementById('lv-boot');var note=document.createElement('p');note.textContent=boot.dataset.loadError;boot.replaceChildren(note)"></script>
     <script src="/_content/Heroicsoft.NetForge.Components/js/chart.umd.js"></script>
     <script src="/_content/Heroicsoft.NetForge.Components/js/nf.js"></script>
     <script src="/_content/Heroicsoft.NetForge.Components/js/charts.js"></script>
@@ -75,6 +75,9 @@
         string.Equals(ThemeStorage.ValueFor(ResolvedArea, Ui.Areas, Ui.DefaultColorScheme ?? "light"), "dark", StringComparison.OrdinalIgnoreCase)
             ? "dark"
             : "light";
+
+    private string DocumentLanguage =>
+        string.IsNullOrEmpty(CultureInfo.CurrentUICulture.Name) ? "en" : CultureInfo.CurrentUICulture.Name;
 
     private string DefaultScheme =>
         Ui.DefaultColorScheme?.Trim().ToLowerInvariant() switch

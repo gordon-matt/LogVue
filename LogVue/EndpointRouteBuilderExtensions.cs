@@ -1,5 +1,6 @@
 using Heroicsoft.NetForge.Components;
 using Heroicsoft.NetForge.WebAssets;
+using Localize.Components;
 using LogVue.Components;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Routing;
@@ -21,9 +22,17 @@ public static class EndpointRouteBuilderExtensions
         /// <remarks>
         /// The circuit script is served from the host's web root. When that file is missing the request answers 404
         /// and explains that the host needs the ASP.NET Core web assets. The dashboard posts no form, so antiforgery is not required.
+        /// The culture switch is mapped on the host, and the request culture is read from its cookie. A host that already did both is left as it was.
         /// </remarks>
         public RouteGroupBuilder MapLogVue()
         {
+            if (endpoints is IApplicationBuilder app)
+            {
+                app.UseLocalize();
+            }
+
+            endpoints.MapLocalizeCulture();
+
             var options = endpoints.ServiceProvider.GetRequiredService<IOptions<LogVueOptions>>().Value;
 
             endpoints.MapEmbeddedContent(typeof(EndpointRouteBuilderExtensions).Assembly);

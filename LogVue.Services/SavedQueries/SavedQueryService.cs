@@ -4,7 +4,8 @@ namespace LogVue.Services.SavedQueries;
 public sealed class SavedQueryService(
     IOptions<LogVueOptions> options,
     ILogVueQueryDialect dialect,
-    IRepository<SavedQuery> repository) : ISavedQueryService
+    IRepository<SavedQuery> repository,
+    IStringLocalizer localizer) : ISavedQueryService
 {
     /// <inheritdoc/>
     public async Task<Result<IReadOnlyList<SavedQueryDto>>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -31,29 +32,29 @@ public sealed class SavedQueryService(
 
         if (name.Length == 0)
         {
-            return Result<SavedQueryDto>.Invalid(new ValidationError(nameof(request.Name), "Give the query a name."));
+            return Result<SavedQueryDto>.Invalid(new ValidationError(nameof(request.Name), localizer[LogVueStrings.Errors.QueryName]));
         }
 
         if (name.Length > Constants.MaxLengths.SavedQueryName)
         {
             return Result<SavedQueryDto>.Invalid(new ValidationError(
-                nameof(request.Name), $"Names can be at most {Constants.MaxLengths.SavedQueryName} characters."));
+                nameof(request.Name), localizer[LogVueStrings.Errors.QueryNameLength, Constants.MaxLengths.SavedQueryName]));
         }
 
         if (query.Length == 0)
         {
-            return Result<SavedQueryDto>.Invalid(new ValidationError(nameof(request.Query), "There is no query to save."));
+            return Result<SavedQueryDto>.Invalid(new ValidationError(nameof(request.Query), localizer[LogVueStrings.Errors.QueryEmpty]));
         }
 
         if (query.Length > Constants.MaxLengths.SavedQueryText)
         {
             return Result<SavedQueryDto>.Invalid(new ValidationError(
-                nameof(request.Query), $"Queries can be at most {Constants.MaxLengths.SavedQueryText} characters."));
+                nameof(request.Query), localizer[LogVueStrings.Errors.QueryLength, Constants.MaxLengths.SavedQueryText]));
         }
 
         try
         {
-            new LogQueryCompiler(dialect).Compile(query);
+            new LogQueryCompiler(dialect, localizer).Compile(query);
         }
         catch (LogQueryException ex)
         {
@@ -91,7 +92,7 @@ public sealed class SavedQueryService(
         int deleted = await repository.DeleteAsync(x => x.Id == id, ContextOptions.ForCancellationToken(cancellationToken));
 
         return deleted == 0
-            ? Result.NotFound($"Saved query {id} was not found.")
+            ? Result.NotFound(localizer[LogVueStrings.Errors.QueryNotFound, id])
             : Result.Success();
     }
 

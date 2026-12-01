@@ -71,7 +71,7 @@ internal sealed class LogIngestionService(
         }
 
         int batchSize = Math.Max(1, options.Value.BatchSizeLimit);
-        DateTimeOffset deadline = time.GetUtcNow() + options.Value.BatchPeriod;
+        var deadline = time.GetUtcNow() + options.Value.BatchPeriod;
 
         while (batch.Count < batchSize)
         {
@@ -85,7 +85,7 @@ internal sealed class LogIngestionService(
                 break;
             }
 
-            TimeSpan remaining = deadline - time.GetUtcNow();
+            var remaining = deadline - time.GetUtcNow();
 
             if (remaining <= TimeSpan.Zero)
             {

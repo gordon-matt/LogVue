@@ -1,5 +1,6 @@
 using System.Data.Common;
 using Extenso.Data.Entity;
+using Localize;
 using LogVue.Data;
 using LogVue.Data.Entities;
 using LogVue.Services.LogEntries;
@@ -75,12 +76,14 @@ public sealed class TestDatabase : IDisposable
         Dialect,
         Factory,
         Entries,
-        Properties);
+        Properties,
+        new LanguagePackLocalizer([]));
 
     public SavedQueryService CreateSavedQueryService() => new(
         Microsoft.Extensions.Options.Options.Create(Options),
         Dialect,
-        new EntityFrameworkRepository<SavedQuery>(Factory));
+        new EntityFrameworkRepository<SavedQuery>(Factory),
+        new LanguagePackLocalizer([]));
 
     public async Task<LogEntry> AddAsync(
         string message,

@@ -68,8 +68,8 @@ public partial class Dashboard : IAsyncDisposable
             }
 
             string count = Total.ToString("N0", CultureInfo.CurrentCulture);
-            string events = Total == 1 ? "event" : "events";
-            return $"{filter.Range.Label} · {count} {events} · {Rate(Total)}";
+            string events = Total == 1 ? T[LogVueStrings.Dash.Event] : T[LogVueStrings.Dash.Events];
+            return $"{RangeText.Label(T, filter.Range)} · {count} {events} · {Rate(Total)}";
         }
     }
 
@@ -82,34 +82,22 @@ public partial class Dashboard : IAsyncDisposable
                 return "";
             }
 
-            TimeSpan bucket = data.Bucket;
+            var bucket = data.Bucket;
 
             if (bucket < TimeSpan.FromMinutes(2))
             {
-                return "each minute";
+                return T[LogVueStrings.Dash.EachMinute];
             }
 
-            if (bucket < TimeSpan.FromHours(1))
-            {
-                return $"every {(int)bucket.TotalMinutes} minutes";
-            }
-
-            if (bucket < TimeSpan.FromHours(2))
-            {
-                return "each hour";
-            }
-
-            if (bucket < TimeSpan.FromDays(1))
-            {
-                return $"every {(int)bucket.TotalHours} hours";
-            }
-
-            if (bucket < TimeSpan.FromDays(2))
-            {
-                return "each day";
-            }
-
-            return bucket < TimeSpan.FromDays(8) ? "each week" : "each month";
+            return bucket < TimeSpan.FromHours(1)
+                ? (string)T[LogVueStrings.Dash.EveryMinutes, (int)bucket.TotalMinutes]
+                : bucket < TimeSpan.FromHours(2)
+                ? (string)T[LogVueStrings.Dash.EachHour]
+                : bucket < TimeSpan.FromDays(1)
+                ? (string)T[LogVueStrings.Dash.EveryHours, (int)bucket.TotalHours]
+                : bucket < TimeSpan.FromDays(2)
+                ? (string)T[LogVueStrings.Dash.EachDay]
+                : (string)(bucket < TimeSpan.FromDays(8) ? T[LogVueStrings.Dash.EachWeek] : T[LogVueStrings.Dash.EachMonth]);
         }
     }
 
@@ -268,20 +256,14 @@ public partial class Dashboard : IAsyncDisposable
 
     private string BucketLabel(DateTime utc)
     {
-        DateTime local = time.ToDisplay(utc);
-        TimeSpan span = insights is null ? TimeSpan.Zero : insights.ToUtc - insights.FromUtc;
+        var local = time.ToDisplay(utc);
+        var span = insights is null ? TimeSpan.Zero : insights.ToUtc - insights.FromUtc;
 
-        if (insights?.Bucket >= TimeSpan.FromDays(28))
-        {
-            return local.ToString("MMM yyyy", CultureInfo.InvariantCulture);
-        }
-
-        if (insights?.Bucket >= TimeSpan.FromDays(1))
-        {
-            return local.ToString("d MMM", CultureInfo.InvariantCulture);
-        }
-
-        return span > TimeSpan.FromDays(1)
+        return insights?.Bucket >= TimeSpan.FromDays(28)
+            ? local.ToString("MMM yyyy", CultureInfo.InvariantCulture)
+            : insights?.Bucket >= TimeSpan.FromDays(1)
+            ? local.ToString("d MMM", CultureInfo.InvariantCulture)
+            : span > TimeSpan.FromDays(1)
             ? local.ToString("d MMM HH:mm", CultureInfo.InvariantCulture)
             : local.ToString("HH:mm", CultureInfo.InvariantCulture);
     }
@@ -293,22 +275,16 @@ public partial class Dashboard : IAsyncDisposable
             return "";
         }
 
-        TimeSpan span = insights.ToUtc - insights.FromUtc;
+        var span = insights.ToUtc - insights.FromUtc;
 
-        if (span.TotalHours >= 48)
-        {
-            return $"{count / Math.Max(span.TotalDays, 1):0.#} / day";
-        }
-
-        if (span.TotalMinutes >= 180)
-        {
-            return $"{count / Math.Max(span.TotalHours, 1):0.#} / hour";
-        }
-
-        return $"{count / Math.Max(span.TotalMinutes, 1):0.#} / min";
+        return span.TotalHours >= 48
+            ? (string)T[LogVueStrings.Dash.PerDay, $"{count / Math.Max(span.TotalDays, 1):0.#}"]
+            : span.TotalMinutes >= 180
+            ? (string)T[LogVueStrings.Dash.PerHour, $"{count / Math.Max(span.TotalHours, 1):0.#}"]
+            : (string)T[LogVueStrings.Dash.PerMinute, $"{count / Math.Max(span.TotalMinutes, 1):0.#}"];
     }
 
-    private static string? Delta(long current, long? previous)
+    private string? Delta(long current, long? previous)
     {
         if (previous is not long before)
         {
@@ -317,17 +293,17 @@ public partial class Dashboard : IAsyncDisposable
 
         if (before == 0 && current == 0)
         {
-            return "no change";
+            return T[LogVueStrings.Dash.NoChange];
         }
 
         if (before == 0)
         {
-            return "none in the previous window";
+            return T[LogVueStrings.Dash.NonePrevious];
         }
 
         double percent = (current - before) * 100d / before;
         string arrow = percent > 0.5 ? "↑" : percent < -0.5 ? "↓" : "→";
-        return $"{arrow} {Math.Abs(percent):0}% vs previous";
+        return T[LogVueStrings.Dash.VsPrevious, arrow, $"{Math.Abs(percent):0}"];
     }
 
     private static string DeltaClass(long current, long? previous, bool increaseIsBad)
@@ -347,10 +323,7 @@ public partial class Dashboard : IAsyncDisposable
     /// <summary>Present so the page script can call it. The overview does not use keyboard shortcuts, so the key is ignored.</summary>
     /// <param name="key">The key the browser reported.</param>
     [JSInvokable]
-    public void OnShortcut(string key)
-    {
-        _ = key;
-    }
+    public void OnShortcut(string key) => _ = key;
 
     /// <summary>Stops listening for address changes and cancels the load.</summary>
     /// <returns>A completed task.</returns>

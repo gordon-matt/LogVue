@@ -27,6 +27,7 @@ public static class ServiceCollectionExtensions
         /// </remarks>
         public IServiceCollection AddLogVueServices(Action<LogVueOptions>? configure = null)
         {
+            services.AddLocalize(isLibrary: true);
             services.AddOptions<LogVueOptions>()
                 .Configure(options => configure?.Invoke(options))
                 .PostConfigure(options => options.BasePath = NormalizeBasePath(options.BasePath));
@@ -50,7 +51,8 @@ public static class ServiceCollectionExtensions
 
             services.TryAddScoped<ILogEntryService, LogEntryService>();
             services.TryAddScoped<ISavedQueryService, SavedQueryService>();
-            services.TryAddSingleton<IMinimumLevelService, MinimumLevelService>();
+            // Scoped so the rejection message uses the caller's localizer. The level itself stays on the singleton gate.
+            services.TryAddScoped<IMinimumLevelService, MinimumLevelService>();
 
             services.AddHostedService<LogVueDatabaseInitializer>();
             services.AddHostedService<LogVueRetentionService>();
