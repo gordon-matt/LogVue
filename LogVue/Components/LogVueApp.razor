@@ -3,7 +3,7 @@
 @inject IOptions<ForgeUiOptions> UiOptions
 
 <!DOCTYPE html>
-<html lang="@DocumentLanguage" data-theme="@InitialTheme" data-nf-storage-key="@StorageKey" data-nf-theme-area="@ResolvedArea">
+<html lang="@DocumentLanguage" dir="@DocumentDirection" data-theme="@InitialTheme" data-nf-storage-key="@StorageKey" data-nf-theme-area="@ResolvedArea">
 
 <head>
     <meta charset="utf-8" />
@@ -78,6 +78,9 @@
 
     private string DocumentLanguage =>
         string.IsNullOrEmpty(CultureInfo.CurrentUICulture.Name) ? "en" : CultureInfo.CurrentUICulture.Name;
+
+    private string DocumentDirection =>
+        CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr";
 
     private string DefaultScheme =>
         Ui.DefaultColorScheme?.Trim().ToLowerInvariant() switch
