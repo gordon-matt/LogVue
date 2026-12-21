@@ -165,10 +165,12 @@ you can bookmark or share a view.
 
 ## Hosting notes
 
-The dashboard is a Blazor Server app, so it needs the framework's `blazor.web.js` from the host's
-static web assets. The ASP.NET Core SDK only includes that file when the host has `.razor` files
-of its own. The LogVue package fixes this for any host by setting `RequiresAspNetWebAssets` in a
-props file that NuGet imports automatically.
+The dashboard is a Blazor Server app, so it needs the framework's files under `_framework` from the
+host's static web assets. The page sets `<base href>` to the mount path, and Blazor then requests
+`blazor.web.js` and its JS initializers from `{BasePath}/_framework/`. `MapLogVue` serves those
+files from the host web root. The ASP.NET Core SDK only includes `blazor.web.js` when the host has
+`.razor` files of its own. The LogVue package fixes this for any host by setting
+`RequiresAspNetWebAssets` in a props file that NuGet imports automatically.
 
 - **Project reference instead of a package?** Add the property to your host's `.csproj` yourself:
 

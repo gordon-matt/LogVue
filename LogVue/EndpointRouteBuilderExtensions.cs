@@ -4,6 +4,9 @@ using Localize.Components;
 using LogVue.Components;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.Extensions.FileProviders;
+using System.Diagnostics.CodeAnalysis;
 
 namespace LogVue;
 
@@ -40,10 +43,10 @@ public static class EndpointRouteBuilderExtensions
 
             var group = endpoints.MapGroup(options.BasePath);
 
-            // The circuit script is requested relative to the dashboard's <base href>, which keeps
-            // its hub connection under the base path too and away from any Blazor app the host
-            // runs itself.
-            group.MapGet("_framework/blazor.web.js", ServeBlazorScript).ExcludeFromDescription();
+            // The circuit script and Blazor's JS initializers are requested relative to the
+            // dashboard's <base href>. Serving them from the mount path keeps the hub connection
+            // under that path too, away from any Blazor app the host runs itself.
+            group.MapGet("_framework/{*path}", ServeFrameworkFile).ExcludeFromDescription();
 
             // Antiforgery is disabled because the dashboard is entirely interactive: it never posts
             // a form, and requiring the middleware would make UseAntiforgery a host prerequisite.
@@ -56,22 +59,53 @@ public static class EndpointRouteBuilderExtensions
     }
 
     /// <summary>
-    /// Serves the framework's own copy of <c>blazor.web.js</c>, which .NET 10 ships to every web
-    /// project as a static web asset. Reading it through the web root file provider finds it both
+    /// Serves a framework file from the host web root under the dashboard mount path. Blazor
+    /// resolves <c>blazor.web.js</c> and JS initializers such as the Development hot-reload module
+    /// against <c>&lt;base href&gt;</c>, so those requests never reach the host's own
+    /// <c>/_framework</c> endpoint. Reading through the web root file provider finds the files both
     /// in development (from the static web assets manifest) and after publishing (in wwwroot).
     /// </summary>
-    private static IResult ServeBlazorScript(IWebHostEnvironment environment)
+    private static IResult ServeFrameworkFile(string? path, IWebHostEnvironment environment)
     {
-        var file = environment.WebRootFileProvider.GetFileInfo("_framework/blazor.web.js");
+        if (!IsSafeFrameworkPath(path))
+        {
+            return Results.NotFound();
+        }
 
-        return !file.Exists
-            ? Results.Problem(
-                "blazor.web.js was not found in the web root. LogVue needs the host to be built with " +
-                "the ASP.NET Core Web SDK, and static web assets to be enabled outside Development " +
-                "(they are copied into wwwroot on publish).",
-                statusCode: StatusCodes.Status404NotFound)
-            : file.PhysicalPath is { } physicalPath
-            ? Results.File(physicalPath, "text/javascript")
-            : Results.Stream(file.CreateReadStream(), "text/javascript", lastModified: file.LastModified);
+        IFileInfo file = environment.WebRootFileProvider.GetFileInfo("_framework/" + path);
+
+        if (!file.Exists)
+        {
+            return string.Equals(path, "blazor.web.js", StringComparison.OrdinalIgnoreCase)
+                ? Results.Problem(
+                    "blazor.web.js was not found in the web root. LogVue needs the host to be built with " +
+                    "the ASP.NET Core Web SDK, and static web assets to be enabled outside Development " +
+                    "(they are copied into wwwroot on publish).",
+                    statusCode: StatusCodes.Status404NotFound)
+                : Results.NotFound();
+        }
+
+        string contentType = frameworkContentTypes.TryGetContentType(path, out string? mappedType)
+            ? mappedType
+            : "application/octet-stream";
+
+        return file.PhysicalPath is { } physicalPath
+            ? Results.File(physicalPath, contentType)
+            : Results.Stream(file.CreateReadStream(), contentType, lastModified: file.LastModified);
     }
+
+    /// <summary>Rejects paths that would leave the host <c>_framework</c> folder.</summary>
+    private static bool IsSafeFrameworkPath([NotNullWhen(true)] string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+
+        return !path.Contains("..", StringComparison.Ordinal)
+            && !Path.IsPathRooted(path)
+            && path.IndexOfAny(['\\', ':']) < 0;
+    }
+
+    private static readonly FileExtensionContentTypeProvider frameworkContentTypes = new();
 }
