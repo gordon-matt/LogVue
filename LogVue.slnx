@@ -1,5 +1,12 @@
 <Solution>
-  <Folder Name="/Solution Items/">
+  <Folder Name="/Data/">
+    <Project Path="LogVue.Data.MySql/LogVue.Data.MySql.csproj" />
+    <Project Path="LogVue.Data.Npgsql/LogVue.Data.Npgsql.csproj" />
+    <Project Path="LogVue.Data.Sql/LogVue.Data.Sql.csproj" />
+    <Project Path="LogVue.Data.Sqlite/LogVue.Data.Sqlite.csproj" />
+    <Project Path="LogVue.Data/LogVue.Data.csproj" />
+  </Folder>
+  <Folder Name="/_Solution Items/">
     <File Path=".cursorignore" />
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
@@ -9,11 +16,6 @@
     <File Path="NuGet-Push.ps1" />
     <File Path="README.md" />
   </Folder>
-  <Project Path="LogVue.Data.MySql/LogVue.Data.MySql.csproj" />
-  <Project Path="LogVue.Data.Npgsql/LogVue.Data.Npgsql.csproj" />
-  <Project Path="LogVue.Data.Sql/LogVue.Data.Sql.csproj" />
-  <Project Path="LogVue.Data.Sqlite/LogVue.Data.Sqlite.csproj" />
-  <Project Path="LogVue.Data/LogVue.Data.csproj" />
   <Project Path="LogVue.Providers.Abstractions/LogVue.Providers.Abstractions.csproj" />
   <Project Path="LogVue.Providers.Serilog/LogVue.Providers.Serilog.csproj" />
   <Project Path="LogVue.Sample/LogVue.Sample.csproj" />

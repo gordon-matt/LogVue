@@ -38,7 +38,7 @@ switch (provider)
         break;
 
     case Constants.DatabaseProviders.MySql:
-        builder.Services.AddLogVueMySql(connectionString!);
+        builder.Services.AddLogVueMySql(connectionString!, builder.Configuration["Database:ServerVersion"]);
         break;
 
     default:

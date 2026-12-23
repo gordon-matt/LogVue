@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore.Migrations;
-using MySql.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 #nullable disable
 
@@ -12,14 +12,14 @@ public partial class InitialCreate : Migration
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.AlterDatabase()
-            .Annotation("MySQL:Charset", "utf8mb4");
+            .Annotation("MySql:CharSet", "utf8mb4");
 
         migrationBuilder.CreateTable(
             name: "LogVue_Entries",
             columns: table => new
             {
                 Id = table.Column<long>(type: "bigint", nullable: false)
-                    .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
+                    .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                 Timestamp = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                 Level = table.Column<int>(type: "int", nullable: false),
                 Message = table.Column<string>(type: "longtext", nullable: false),
@@ -27,27 +27,27 @@ public partial class InitialCreate : Migration
                 Exception = table.Column<string>(type: "longtext", nullable: true)
             },
             constraints: table => table.PrimaryKey("PK_LogVue_Entries", x => x.Id))
-            .Annotation("MySQL:Charset", "utf8mb4");
+            .Annotation("MySql:CharSet", "utf8mb4");
 
         migrationBuilder.CreateTable(
             name: "LogVue_SavedQueries",
             columns: table => new
             {
                 Id = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
+                    .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                 Name = table.Column<string>(type: "varchar(128)", maxLength: 128, nullable: false),
                 Query = table.Column<string>(type: "varchar(4000)", maxLength: 4000, nullable: false),
                 CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false)
             },
             constraints: table => table.PrimaryKey("PK_LogVue_SavedQueries", x => x.Id))
-            .Annotation("MySQL:Charset", "utf8mb4");
+            .Annotation("MySql:CharSet", "utf8mb4");
 
         migrationBuilder.CreateTable(
             name: "LogVue_EntryProperties",
             columns: table => new
             {
                 Id = table.Column<long>(type: "bigint", nullable: false)
-                    .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
+                    .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                 LogEntryId = table.Column<long>(type: "bigint", nullable: false),
                 Name = table.Column<string>(type: "varchar(256)", maxLength: 256, nullable: false),
                 Value = table.Column<string>(type: "longtext", nullable: true)
@@ -62,7 +62,7 @@ public partial class InitialCreate : Migration
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             })
-            .Annotation("MySQL:Charset", "utf8mb4");
+            .Annotation("MySql:CharSet", "utf8mb4");
 
         migrationBuilder.CreateIndex(
             name: "IX_LogVue_Entries_Level_Id",
